@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+// Tests the contact form in a browser-like DOM, with EmailJS mocked as the only edge: an empty
+// form shows its errors without sending, a failed send shows the failure message, and a
+// successful send opens the success modal.
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import emailjs from "@emailjs/browser";
+
+import ContactForm from "./ContactForm";
+
+vi.mock("@emailjs/browser", () => ({ default: { sendForm: vi.fn() } }));
+
+function fillForm() {
+  fireEvent.change(screen.getByLabelText("Name:"), {
+    target: { value: "Test Visitor" },
+  });
+  fireEvent.change(screen.getByLabelText("Email:"), {
+    target: { value: "visitor@example.com" },
+  });
+  fireEvent.change(screen.getByLabelText("Phone:"), {
+    target: { value: "7736979793" },
+  });
+  fireEvent.change(screen.getByLabelText("Choose An Artist:"), {
+    target: { value: "No Preference" },
+  });
+  fireEvent.change(screen.getByLabelText("I Would Like to Get Tattooed:"), {
+    target: { value: "This week" },
+  });
+  fireEvent.change(screen.getByLabelText("Additional information:"), {
+    target: { value: "A small rose on my forearm." },
+  });
+}
+
+function send() {
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+}
+
+describe("ContactForm", () => {
+  it("shows every field's error and sends nothing when the form is empty", () => {
+    render(<ContactForm />);
+
+    send();
+
+    expect(screen.getByText("*Please enter your name*")).toBeTruthy();
+    expect(
+      screen.getByText("*Please enter a valid phone number*"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "*Please provide us additional information about your tattoo request*",
+      ),
+    ).toBeTruthy();
+    expect(emailjs.sendForm).not.toHaveBeenCalled();
+  });
+
+  it("formats the phone number as the visitor types it", () => {
+    render(<ContactForm />);
+
+    fireEvent.change(screen.getByLabelText("Phone:"), {
+      target: { value: "7736979793" },
+    });
+
+    expect(screen.getByLabelText("Phone:").value).toBe("773 697 9793");
+  });
+
+  it("shows the failure message when EmailJS fails", async () => {
+    emailjs.sendForm.mockRejectedValue({ status: 500, text: "error" });
+    render(<ContactForm />);
+
+    fillForm();
+    send();
+
+    expect(
+      await screen.findByText("**Message failed to send. Please try again**"),
+    ).toBeTruthy();
+    expect(screen.queryByText("Message Sent!")).toBeNull();
+  });
+
+  it("sends the form with the EmailJS ids and opens the success modal", async () => {
+    emailjs.sendForm.mockResolvedValue({ status: 200, text: "OK" });
+    render(<ContactForm />);
+
+    fillForm();
+    send();
+
+    expect(await screen.findByText("Message Sent!")).toBeTruthy();
+    expect(emailjs.sendForm).toHaveBeenCalledWith(
+      "Patdoh-fibtuj-dykpo4",
+      "template_n87aapr",
+      expect.any(HTMLFormElement),
+      "P56-RKtiP9eSdHIHL",
+    );
+  });
+});
