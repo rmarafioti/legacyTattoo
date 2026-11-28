@@ -8,10 +8,11 @@ Requires Node 24.
 
 ```sh
 npm install
+cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-No environment variables are needed.
+The site builds and renders with an empty `.env.local`: with `HEADLESS_CMS_API_URL` unset, CMS content is simply empty. All the variables are server-only (`.env.example` lists them, and `docs/cms/client-website.md` explains them).
 
 ## Scripts
 
@@ -23,11 +24,12 @@ No environment variables are needed.
 | `npm run lint`                    | ESLint                            |
 | `npm run format`                  | Prettier, run before every commit |
 
-CI (`.github/workflows/ci.yml`) runs lint, the Prettier check, the tests and the build on every pull request.
+CI (`.github/workflows/ci.yml`, copied from client-kit) runs on every pull request and push to `main`: `check` runs lint, the Prettier check, the tests and the build, and `cms` checks that `docs/cms/` matches client-kit.
 
 ## Docs
 
 - `CLAUDE.md`: architecture, conventions, testing and the review checklist.
+- `docs/cms/`: how the site talks to the 3D Web Dev Headless CMS. Synced from client-kit; never edited here.
 - `docs/site.md`: this site's details, the contact form's fields and its quirks.
 
 To change the artists in the contact form, edit `ARTISTS` in `src/app/_data/contactOptions.js`.
