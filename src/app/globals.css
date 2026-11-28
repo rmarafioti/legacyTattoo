@@ -1,13 +1,43 @@
+/* Global styles: the reset, the theme variables (the site's own look, and the plainer dark look
+   chosen in the accessibility menu), the accessibility font settings and the fade-in. */
 :root {
   --background: black;
   --foreground: #ffffff;
+  --gold: gold;
+  /* Secondary gold text (the footer, the intro copy on narrow screens). */
+  --goldenrod: goldenrod;
+  --button: goldenrod;
+  --button-text: black;
+  --border: rgb(119, 90, 15);
+  /* The end of the page's background gradient and the success modal's backdrop. */
+  --gradient-end: rgb(65, 0, 65);
+  --modal-backdrop: rgba(65, 0, 65, 0.8);
+  /* The form fields and the success modal's box: white with black text, no edge. */
+  --box-background: #ffffff;
+  --box-text: black;
+  --box-border: transparent;
+  /* How the browser draws the form fields' own parts (dropdown list, placeholder). */
+  --field-scheme: light;
+}
+
+/* Dark theme: chosen in the accessibility menu (data-theme on <html>, set by AppWrapper). The
+   site's own look is the default whatever the system preference. */
+:root[data-theme="dark"] {
+  --goldenrod: gold;
+  --gradient-end: #1a001a;
+  --modal-backdrop: rgba(26, 0, 26, 0.8);
+  /* A black-purple a step lighter than the page, so the boxes lift off it. */
+  --box-background: #2a0a2a;
+  --box-text: #ffffff;
+  --box-border: var(--border);
+  --field-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
-  border: 0px solid red;
+  border: 0;
 }
 
 html,
@@ -19,13 +49,18 @@ body {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 a {
   text-decoration: none;
+}
+
+/* Remove Font Style: both site fonts (set on <body> by the layout) become a plain system font. */
+.accessible-font {
+  --main-font: Arial, Helvetica, sans-serif;
+  --display-font: Arial, Helvetica, sans-serif;
 }
 
 @keyframes fadeIn {
@@ -37,19 +72,6 @@ a {
   }
 }
 
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
 .fade-in {
   animation: fadeIn 1s ease-in-out;
-}
-
-.fade-out {
-  animation: fadeOut 1s ease-in-out;
 }

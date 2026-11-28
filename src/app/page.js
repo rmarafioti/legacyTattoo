@@ -1,48 +1,41 @@
-"use client";
-
+// The site's only page: the logo, address and phone, the intro and the Instagram embed, the hours,
+// map and social links, the contact form, and the footer. Its metadata comes from the layout.
 import Image from "next/image";
-import ContactForm from "./components/ContactForm";
-import styles from "./page.module.css";
+
+import ContactButton from "@/app/_components/ContactButton";
+import ContactForm from "@/app/_components/forms/ContactForm";
+import { facebookIcon, instagramIcon, logoPhoto } from "@/app/_data/photos";
+
+import styles from "@/app/_styling/landing_page.module.css";
+import contactStyles from "@/app/_styling/contact_form.module.css";
 
 export default function Home() {
-  const scrollToContact = () => {
-    setTimeout(() => {
-      const contactSection = document.getElementById("contactform");
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        console.warn("Contact form section not found");
-      }
-    }, 200);
-  };
+  // Evaluated when the static page is built, so it rolls over at the first deploy of a new year.
+  const year = new Date().getFullYear();
 
   return (
     <div className={`${styles.page} fade-in`}>
       <main className={styles.main}>
         <div>
           <Image
-            src="https://res.cloudinary.com/dzpne110u/image/upload/v1737672344/legacy_tattoo/image2_eoz1lg.jpg"
-            alt="Legacy Tattoo Logo"
-            width={1981}
-            height={1886}
+            src={logoPhoto.src}
+            alt={logoPhoto.alt}
+            width={logoPhoto.width}
+            height={logoPhoto.height}
             priority
             className={styles.logo}
           />
         </div>
         <p className={styles.address}>2828 N. Milwaukee Ave.</p>
         <a className={styles.phone} href="tel:+17736979793">
-          {" "}
           773.697.9793
         </a>
 
-        <button className={styles.contactButton} onClick={scrollToContact}>
-          Contact Us
-        </button>
+        <ContactButton />
 
         <section className={styles.section} id={styles.heroSection}>
           <section className={styles.section} id={styles.copySection}>
             <h1 className={styles.tagLine}>
-              {" "}
               Professional Tattooing In Chicago.
             </h1>
             <p className={styles.copy}>
@@ -65,9 +58,9 @@ export default function Home() {
           ></iframe>
         </section>
         <div className={styles.contactContainer}>
-          <section className={styles.contactSection}>
-            <h2 className={styles.contactUs}>Hours</h2>
-            <section className={styles.hoursConatainer}>
+          <section className={contactStyles.contactSection}>
+            <h2 className={contactStyles.contactUs}>Hours</h2>
+            <section className={styles.hoursContainer}>
               <div className={styles.hoursSection}>
                 <p className={styles.hours}>Tuesday-Saturday:</p>
                 <p className={styles.hours}>1 pm - 9 pm</p>
@@ -92,29 +85,29 @@ export default function Home() {
               referrerPolicy="no-referrer-when-downgrade"
             ></iframe>
             <a
-              className={styles.logoContainer}
               href="https://www.instagram.com/legacytattoochicago/"
               target="_blank"
+              rel="noopener noreferrer"
             >
               <Image
                 className={styles.igLogo}
-                src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png"
-                alt="Instagram"
-                width={375}
-                height={375}
+                src={instagramIcon.src}
+                alt={instagramIcon.alt}
+                width={instagramIcon.width}
+                height={instagramIcon.height}
               />
             </a>
             <a
-              className={styles.logoContainer}
               href="https://www.facebook.com/legacytattoochicago/"
               target="_blank"
+              rel="noopener noreferrer"
             >
               <Image
                 className={styles.fbLogo}
-                src="https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg"
-                alt="Facebook"
-                width={375}
-                height={375}
+                src={facebookIcon.src}
+                alt={facebookIcon.alt}
+                width={facebookIcon.width}
+                height={facebookIcon.height}
               />
             </a>
           </section>
@@ -130,7 +123,16 @@ export default function Home() {
         </a>
         <div className={styles.footerBreak}></div>
         <p className={styles.footerCopyright}>
-          Site by Marf Inc. copyright 2025
+          Site by{" "}
+          <a
+            className={styles.footerCredit}
+            href="https://3dwebdev.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            3D Web Dev
+          </a>{" "}
+          copyright {year}
         </p>
       </footer>
     </div>

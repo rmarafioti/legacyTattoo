@@ -1,0 +1,237 @@
+# CLAUDE.md — Legacy Tattoo Chicago
+
+@docs/site.md
+
+## Project Overview
+
+The website of Legacy Tattoo Chicago, a tattoo shop at 2828 N. Milwaukee Ave., Chicago, at `https://www.legacytattoochicago.com`. It is one static page for people looking for a tattoo: the shop's address, phone, intro, Instagram feed, hours and map, and a contact form that requests an appointment with one of the shop's artists. Its site owner manages no content in the 3D Web Dev Headless CMS yet: everything on the site (the page, layout, styling, its own images) lives in this repo.
+
+The repo predates `rmarafioti/frontend_scaffold`, the template every 3D Web Dev client website now starts from, and was brought in line with it in issue #18: the template's layout, tooling, Code Style and accessibility menu, keeping the site's production look. **CMS onboarding is a separate, later issue.** It brings `docs/cms/` (and its `@docs/cms/client-website.md` import here), The CMS Integration section, the CMS rules in the Anti-Patterns, `cmsFetch()` and the revalidate route, the `HEADLESS_CMS_*` vars and `.env.example`, `.prettierignore`, and CI's `cms` job. Until then none of them exist here.
+
+This site has no login, no database, no user accounts and no stored user data.
+
+Production: this site runs on Vercel at `https://www.legacytattoochicago.com`.
+
+## Site Details
+
+This site's details (URL, Vercel project, image folder, the page and its sections, the contact form's fields), its abilities and its quirks are in `docs/site.md`.
+
+## Tech Stack Summary
+
+- Framework: Next.js 16.4.6 (App Router) / React 19.3.1 / JavaScript
+- Rendering: static. Server Components by default; the one page builds as ○.
+- Contact form: **EmailJS, sent from the browser, with its service id, template id and public key inline in `ContactForm.jsx`.** This is the one standing exception to the template's "never send the contact form from the browser" rule. It stays until the client agrees to move the form to the CMS at onboarding.
+- Images: `next/image`. The logo is in the site's own Cloudinary folder (`legacy_tattoo` on cloud `dzpne110u`); the Instagram and Facebook icons are in `public/icons/`.
+- Embeds: the SnapWidget Instagram feed and the Google map, as iframes.
+- Icons: `react-icons` (the accessibility menu)
+- Testing: Vitest
+- Hosting: Vercel (project `legacy-tattoo`)
+
+## Project Architecture
+
+```
+root
+├── src/
+│   ├── test/
+│   │   └── setup.js              *unmounts what each test rendered (Testing Library cleanup)
+│   └── app/
+│       ├── _components/
+│       │   ├── AppWrapper.jsx    *Client Component: the accessibility settings, around the page
+│       │   ├── ContactButton.jsx *Client Component: the Contact Us button (narrow screens), scrolls to the form
+│       │   ├── accessibility/    *AccessMenu.jsx and Toggle.jsx (standard on every site)
+│       │   └── forms/            *ContactForm.jsx (+ its test) and FormModal.jsx (standard on every site)
+│       ├── _data/
+│       │   ├── contactOptions.js *the contact form's artists and preferred days
+│       │   ├── photos.js         *the site's own images: the logo and the social icons
+│       │   └── site.js           *the site's name, description and production URL (layout metadata)
+│       ├── _hooks/
+│       │   └── useModal.js       *open/closed state for the success modal
+│       ├── _lib/
+│       │   ├── accessibilitySettings.js *the accessibility settings, saved in the visitor's browser (+ its test)
+│       │   ├── formatPhone.js    *the phone field's "773 697 9793" format (+ its test)
+│       │   └── validateContactMessage.js *the contact form's field checks (+ its test)
+│       ├── _styling/             *all module.css files (snake_case)
+│       ├── favicon.ico
+│       ├── globals.css           *global styling, the theme variables, the accessibility font settings
+│       ├── layout.js             *root layout (the two fonts, AppWrapper, site-wide metadata)
+│       └── page.js               *the site's only page
+├── public/
+│   └── icons/                    *instagram.png and facebook.svg
+├── docs/
+│   └── site.md                   *this site's details, its abilities, its quirks
+├── .github/
+│   └── workflows/
+│       └── ci.yml                *job check: lint, the Prettier check, tests, build
+├── .gitignore                    *create-next-app's
+├── .prettierrc
+├── eslint.config.mjs             *ESLint (Next.js config), run with npm run lint
+├── jsconfig.json                 *the `@/*` → `src/*` import alias
+├── next.config.mjs               *images.remotePatterns: only this site's Cloudinary folder
+├── vitest.config.mjs             *node environment, @ → src alias, setup file, mocks and stubs reset per test
+├── AGENTS.md                     *Next.js agent notes, written and re-added by `next dev`
+├── CLAUDE.md                     *project context, loaded automatically every session
+└── README.md                     *human-facing overview and local setup
+```
+
+\*Folders prefixed with an underscore are excluded from routing. Every tested file has its `*.test.js` next to it (see Unit Tests).
+
+## Project Setup
+
+- **`vitest.config.mjs`:** the node environment, the setup file, `resolve.alias` for @ → `src` (Vitest doesn't read the `jsconfig.json` paths), and `mockReset`, `unstubEnvs` and `unstubGlobals` set to true.
+- **`next.config.mjs`:** `images.remotePatterns` allows only `res.cloudinary.com/dzpne110u/image/upload/**/legacy_tattoo/**`. Local images (`public/`) need no pattern.
+- **npm warning:** npm 11 may warn that `unrs-resolver` (from `eslint-config-next`) has an unapproved postinstall script. It's harmless: the platform binary installs as an optional dependency and lint runs fine.
+- **Next.js version:** before writing code that touches a Next.js API, read `AGENTS.md` and the docs bundled in `node_modules/next/dist/docs/`, not memory. Next.js APIs change between versions.
+
+## Standard on every site
+
+These are part of every 3D Web Dev client website. They are restyled per site but never removed without Rich saying so.
+
+- **The accessibility menu** (`_components/accessibility/`): Theme, Remove Font Style (a plain system font) and Font Size (four steps), with Reset. Every control is a real button, reachable and usable by keyboard. Styled to match the site: the page's deep purple (`--gradient-end`) for the panel and its open button, gold-brown borders, gold labels, goldenrod pill buttons. Particular to this site, by Rich's decision:
+  - **The theme does not follow the system preference.** Every visitor starts on the site's own look (black → purple gradient, white and gold text), on a light or a dark system. The menu's Dark theme switches to a plainer dark look (black → purplish-black, white and gold text only), set as `data-theme="dark"` on `<html>`; Reset goes back. In the Dark theme the form fields and the success modal's box are a black-purple (`#2a0a2a`, a step lighter than the page) with white text and a gold-brown edge; the buttons stay goldenrod.
+  - **Remove Font Style** redefines `--main-font` (Assistant) and `--display-font` (Cactus Classical Serif) to Arial inside the page (`.accessible-font` in `globals.css`).
+  - **The settings are remembered** in the visitor's own browser (`localStorage`, `_lib/accessibilitySettings.js`, read through `useSyncExternalStore`) and restored on their next visit, and across open tabs. The server renders the defaults, so a saved setting applies just after the page loads. With storage blocked, they last for the visit. This is new to this site; the template resets on reload.
+  - **Font Size** sets 16, 18, 20 or 22px on the page wrapper (`AppWrapper.jsx`). The site's text is sized in `em`, relative to it, so every step scales it; a new font size must be in `em` too, or it won't scale.
+- **The contact form** (`_components/forms/`): name, email, a required US 10-digit phone, artist, preferred day and message, checked in the browser by `_lib/validateContactMessage.js`, sent by EmailJS (see Tech Stack), then a success modal. Its fields are recorded in `docs/site.md`. The field `name`s are the EmailJS template's variables and must not change.
+
+## Anti-Patterns to Avoid
+
+The template's CMS rules (only `cmsFetch()`, no browser CMS fetch, no CMS HTML, no empty fields, no hardcoded CMS content, the revalidate route) arrive with onboarding.
+
+**Never expose a secret:**
+The site has none yet. The EmailJS ids in `ContactForm.jsx` are public by design (EmailJS's public key is meant for the browser). Any future key (the CMS key at onboarding) is server-only: never `NEXT_PUBLIC_`, never in a Client Component, never committed or logged.
+
+**Never send the contact form from the browser, except the EmailJS exception:**
+`ContactForm.jsx` sends through EmailJS until the client agrees to move it to the CMS. Don't add a second sender, and don't move it without Rich and the client.
+
+**A page must never quietly become dynamic:**
+Fast static pages and SEO are why this site exists. Don't use `cookies()`, `headers()`, `searchParams`, `cache: "no-store"` or `dynamic = "force-dynamic"`. After any change, confirm in the `next build` output that `/` is still ○, not ƒ.
+
+**Never make a page a Client Component:**
+Pages and layouts stay Server Components, so they can export `metadata`. `"use client"` goes only on a small interactive island (the accessibility menu, the contact form, the Contact Us button).
+
+**Never add a redirect in front of the stored URL:**
+At onboarding the CMS stores `https://www.legacytattoochicago.com` (`docs/site.md`) and calls that exact URL. A www ↔ bare-domain redirect in front of it drops the Authorization header and breaks revalidation. Today the bare domain redirects to www, which is the right way round.
+
+**Never make aesthetic styling decisions:**
+No CSS frameworks, no component libraries, no color, font or spacing choices. Styling is owned entirely by Rich. The agent's only layout job is basic structural formatting (flexbox only) to keep content readable.
+
+## Patterns and Preferences
+
+**Server Components by default:**
+Add `"use client"` only to a small interactive island. No Context or state library unless more than one component actually needs the value.
+
+**Every image goes through `next/image`:**
+The site's own images live in its Cloudinary folder or in `public/` (`docs/site.md`), listed in `_data/photos.js`, with real `width`, `height` and alt. Never hotlink an image from another site.
+
+**The site's own data:**
+Data the site uses (its images, the artists list, its name and URL) lives in `_data/`. When the shop's artists change, edit `ARTISTS` in `_data/contactOptions.js`.
+
+**Theme colours are variables:**
+Every colour in the site's CSS is a variable in `globals.css` (`--background`, `--foreground`, `--gold`, `--goldenrod`, `--button`, `--button-text`, `--border`, `--gradient-end`, `--modal-backdrop`, and `--box-background`, `--box-text`, `--box-border` and `--field-scheme` for the form fields and the modal's box), with the dark theme's overrides under `:root[data-theme="dark"]`. A new colour is added there, not written literally in a module.
+
+**Every page has metadata:**
+The layout's metadata (from `_data/site.js`) covers the one page. A new page exports its own title and description.
+
+**Saving notes:**
+When Rich asks to save or remember something, write it into the most fitting project md file (`CLAUDE.md`, `docs/site.md` or `README.md`), not only into private memory, so it survives a context clear. In plan mode, where only the plan file can be edited, put the doc edit in the plan.
+
+**In-line comments:**
+Keep all code readable and explicit. Comments explain the logic in more abstract code, and every comment must be validated and true. Each file has a header comment explaining its purpose.
+
+## Out of Scope (do not build)
+
+- Anything that needs the CMS, until the onboarding issue.
+- Login, user accounts, a database, or storing any visitor data.
+- New pages or content, unless Rich asks.
+
+## Code Style
+
+Formatting is Prettier with default settings (`.prettierrc`), run before every commit (`npm run format`), plus `npm run lint` clean.
+
+- **File naming:** components in PascalCase.jsx (`ContactForm.jsx`), hooks in camelCase.js prefixed with use (`useModal.js`), CSS modules in snake_case (`contact_form.module.css`), everything else camelCase.js (`formatPhone.js`).
+- **File shape, top to bottom:** header comment → `"use client"` if needed → imports (React, then Next, then third-party, then local, then styles) → module constants (`UPPER_SNAKE`) → helpers → the main export. Inside a component: hooks and state → derived values → handlers → JSX.
+- **Exports:** components and pages use `export default function Name`. Hooks and lib functions are named exports (`export function useModal`, `export function formatPhone`).
+- **Functions:** function declarations for components, hooks and helpers. Arrows only inline (callbacks, `.map`).
+- **Naming:** booleans read as questions (`isOpen`, `hasSendFailed`).
+- **Control flow:** early returns over nested if/else. No nested ternaries in JSX.
+- **CSS:** font sizes in `em` (see the accessibility menu), colours as variables.
+- **Quotes:** Prettier's defaults (double quotes).
+
+## Code Review
+
+A review is read-only. It produces findings; it never edits code. Fixes are their own task: plan in plan mode, Rich approves, build, verify, PR.
+
+### Checklist
+
+1. **Style is consistent** with Code Style above. If two files do the same thing two ways and neither is documented, raise it as a decision.
+2. **No dead code:** unused imports, components, hooks, files, CSS selectors, dependencies, commented-out code.
+3. **Explicit, then DRY:** extract on the third copy, or the second when the copies could drift.
+4. **Comments are necessary and true**, and every file keeps an accurate header comment.
+5. **Docs match code:** the architecture tree, `docs/site.md`, Progress and `README.md` describe what is in the repo.
+6. **The Anti-Patterns still hold:** no secret exposed, EmailJS the only sender, a static page, no aesthetic styling, no hotlinked image.
+7. **Every state renders:** for the contact form, a field missing, a bad email, a bad phone, a send failure and a success; for the accessibility menu, every setting by mouse and by keyboard, on a light and a dark system.
+8. **Tooling is clean:** `npm test`, `npm run lint`, `npm run format` (no diff) and `npm run build` pass, with `/` static, and the PR's CI (check) is green.
+
+### Output
+
+Findings as a list, most important first. Each has: file and line, checklist item, what's wrong, proposed fix, and type: **bug**, **cleanup** or **doc**. Anything that needs Rich's style or spec call is marked **decision**, with no fix proposed until he decides.
+
+## Unit Tests
+
+Vitest, node environment (a component test opts into jsdom with `// @vitest-environment jsdom`). `npm test` runs the suite once; `npm run test:watch` while working. A failing test blocks a commit the same as a failing build.
+
+### What is tested
+
+The boundaries, where a mistake breaks the site silently:
+
+- **`validateContactMessage()`:** each of the six fields missing (blank or whitespace), a bad email, a phone that isn't 10 digits, and a valid message with no errors.
+- **The accessibility settings:** the defaults when nothing is saved; saved settings come back; subscribers hear a save; an invalid or non-JSON entry gives the defaults; blocked storage keeps them for the visit.
+- **`formatPhone()`:** the `773 697 9793` format, other characters dropped, at most 10 digits.
+- **The contact form:** an empty form shows its errors and sends nothing; the phone formats as typed; a send failure shows the failure message; a success sends with the three EmailJS ids and opens the success modal.
+- **A bug that was fixed:** write the failing test first, then fix the code, so it can't come back.
+
+Don't write a test for: static markup, styling, metadata, a constant, or Next.js behaviour itself. Rendering is checked by hand (see Manual testing).
+
+### The pattern every test follows
+
+- **Location and naming:** the test sits next to the file it tests (`formatPhone.test.js`). Shared support lives in `src/test/`. One describe per unit; each it reads as a behaviour sentence: `it("refuses an email without a domain")`.
+- **Arrange → Act → Assert,** separated by a blank line. One behaviour per test.
+- **Test behaviour, not implementation:** assert on what the visitor sees and what was sent, never on internals.
+- **Mock only the edges:** EmailJS (`vi.mock("@emailjs/browser")`), so no test sends a real email, and a blocked `localStorage` (`vi.spyOn(Storage.prototype, …)`). Nothing else in our own code is mocked.
+- **Independent:** mocks reset after each test (`vitest.config.mjs`). Tests pass in any order and alone.
+- **No snapshots.**
+- **Same rules as the rest of the code:** Code Style and Code Review apply to test files too.
+
+### Manual testing
+
+The contact form and the accessibility menu are checked in the browser on every change to them: a real message arrives in the shop's inbox (ask Rich before sending one, since the client receives it), and every menu setting works by keyboard on a light and a dark system. The page is compared side by side with production at desktop and mobile widths.
+
+## Workflow Checklist
+
+- Branch from an up-to-date main
+- Check `docs/site.md`
+- Create a plan in plan mode (EnterPlanMode / ExitPlanMode), never as a chat message
+- On approval, build
+- Checks after building:
+  - Self-review the diff against Code Review → Checklist
+  - `npm test` green; new or changed boundary code has tests per Unit Tests
+  - `npm run lint`, `npm run format` and `npm run build` are clean, and `/` builds as static
+  - No aesthetic styling added
+  - Verified in the browser (`npm run dev`, then `next start` after a build)
+- Only commit once the code is reviewed and approved and every check is green
+- Commit, push and open a PR; the PR's CI (check) must be green, then Rich merges it on GitHub
+
+When Rich says to commit, first update Progress below to describe the state after the PR merges, on the same branch. After a merge Rich runs `/clear`, so the next task starts from this file and `docs/` alone. Anything worth keeping must be written here first.
+
+## Progress
+
+- **Scaffold standards (issue #18):** the repo now follows `frontend_scaffold`'s layout, tooling and Code Style, without its CMS pieces. Next 16.4.6, React 19.3.1. Prettier, ESLint 10, Vitest and CI (lint, Prettier check, tests, build) added. The page is a Server Component with a `ContactButton` island. The contact form was rebuilt to the template's shape on EmailJS (real labels, `validateContactMessage`, `formatPhone` in place of `cleave.js`, `FormModal` with a CSS fade in place of `framer-motion`), with tests. The accessibility menu was added and styled to match the site: the default look ignores the system preference, the Dark theme is a plainer dark look, the text is in `em` so every font size step scales it, and the settings are remembered in the visitor's browser. In the Dark theme the form fields and the modal go dark. The social icons are self-hosted in `public/icons/` (they were hotlinked from Wikimedia), `remotePatterns` allows only the `legacy_tattoo` folder, the footer year is the build year, and the footer credit links to 3D Web Dev. `react-scroll-motion`, `cleave.js` and `framer-motion` were removed. Dependabot PR #17's security bumps are kept, and `npm audit` is clean.
+- **Next: CMS onboarding** (a separate issue), which also decides with the client whether the contact form moves from EmailJS to the CMS.
+
+## Plan Authoring
+
+When in plan mode, write the plan to be legible cold, understandable by someone who never saw the conversation that produced it. State what's being built, which files will be touched, and why this approach was chosen. Spell out what "same pattern as before" or "as discussed" means instead of writing it.
+
+## Delegating to Subagents
+
+Use subagents for research, exploration and investigation for a plan, and for completing smaller tasks.

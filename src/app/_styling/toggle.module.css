@@ -1,0 +1,55 @@
+/* The on/off switch in the accessibility menu (Toggle.jsx), in the site's colours: a black track
+   with the gold-brown border, and a knob that turns gold when on. */
+.toggleSection {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.toggleContainer {
+  position: relative;
+  background: var(--background);
+  border: 1px solid var(--border);
+  height: 26px;
+  border-radius: 50px;
+  width: 52px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.toggleButton {
+  position: absolute;
+  background-color: var(--border);
+  height: 20px;
+  width: 20px;
+  top: 2px;
+  left: 3px;
+  border-radius: 50px;
+  transition:
+    left 0.3s ease-in-out,
+    background-color 0.3s ease;
+}
+
+/* On: the knob at the right end, 3px in, like the left. */
+.toggled {
+  left: calc(100% - 23px);
+  background-color: var(--gold);
+}
+
+@media (max-width: 667px) {
+  .toggleSection {
+    width: 100px;
+  }
+  .toggleContainer {
+    height: 30px;
+    width: 60px;
+  }
+  .toggleButton {
+    height: 22px;
+    width: 22px;
+    top: 3px;
+  }
+  .toggled {
+    left: calc(100% - 25px);
+  }
+}

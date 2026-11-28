@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Legacy Tattoo Chicago
 
-## Getting Started
+The website of Legacy Tattoo Chicago, a tattoo shop at 2828 N. Milwaukee Ave.: one static Next.js page with the shop's details, hours, map, Instagram feed and an appointment request form (sent by EmailJS). Live at https://www.legacytattoochicago.com. Built by 3D Web Dev from the `frontend_scaffold` template.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Requires Node 24.
+
+```sh
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No environment variables are needed.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script                            | What it does                      |
+| --------------------------------- | --------------------------------- |
+| `npm run dev`                     | Development server                |
+| `npm run build` / `npm start`     | Production build, and serve it    |
+| `npm test` / `npm run test:watch` | Unit tests (Vitest)               |
+| `npm run lint`                    | ESLint                            |
+| `npm run format`                  | Prettier, run before every commit |
 
-## Learn More
+CI (`.github/workflows/ci.yml`) runs lint, the Prettier check, the tests and the build on every pull request.
 
-To learn more about Next.js, take a look at the following resources:
+## Docs
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `CLAUDE.md`: architecture, conventions, testing and the review checklist.
+- `docs/site.md`: this site's details, the contact form's fields and its quirks.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To change the artists in the contact form, edit `ARTISTS` in `src/app/_data/contactOptions.js`.
