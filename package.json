@@ -6,20 +6,19 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
+    "@emailjs/browser": "^5.0.3",
     "cleave.js": "^1.6.0",
-    "framer-motion": "^12.0.6",
-    "next": "16.4.3",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "framer-motion": "^14.14.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-scroll-motion": "^0.3.5"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "eslint": "^9",
-    "eslint-config-next": "15.1.6"
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6"
   }
 }

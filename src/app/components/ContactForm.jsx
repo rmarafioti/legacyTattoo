@@ -10,6 +10,30 @@ import React, { useState, useRef } from "react";
 import styles from "@/app/page.module.css";
 import modal from "@/app/styling/contactform.module.css";
 
+function MessageSentModal({ isVisible, onClose }) {
+  if (!isVisible) return null;
+
+  return (
+    <motion.div
+      className={modal.modal}
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 20 }}
+      transition={{ duration: 0.6 }}
+    >
+      <motion.div className={modal.modalContent}>
+        <p className={modal.modalHeader}>Message Sent!</p>
+        <p className={modal.modalSubHeader}>
+          We will be in touch and hope to see you for your next tattoo
+        </p>
+        <button className={modal.modalButton} onClick={onClose}>
+          close
+        </button>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export default function ContactForm() {
   const formRef = useRef();
   const [messageStatus, setMessageStatus] = useState(null);
@@ -19,32 +43,6 @@ export default function ContactForm() {
   const closeModal = () => {
     setIsModalVisible(false);
   };
-
-  function MessageSentModal() {
-    return (
-      <>
-        {isModalVisible && (
-          <motion.div
-            className={modal.modal}
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.6 }}
-          >
-            <motion.div className={modal.modalContent}>
-              <p className={modal.modalHeader}>Message Sent!</p>
-              <p className={modal.modalSubHeader}>
-                We will be in touch and hope to see you for your next tattoo
-              </p>
-              <button className={modal.modalButton} onClick={closeModal}>
-                close
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </>
-    );
-  }
 
   const inputForm = {
     user_name: "",
@@ -278,7 +276,7 @@ export default function ContactForm() {
         )}
         {validationError.user_message && (
           <p className={styles.errorBottom}>
-            *Please provide us additional information about your tattoo request"
+            *Please provide us additional information about your tattoo request*
           </p>
         )}
         {messageStatus === "error" && (
@@ -287,7 +285,7 @@ export default function ContactForm() {
           </p>
         )}
       </form>
-      <MessageSentModal />
+      <MessageSentModal isVisible={isModalVisible} onClose={closeModal} />
     </div>
   );
 }
