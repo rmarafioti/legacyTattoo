@@ -1,20 +1,7 @@
 /* The home page (page.js): the logo, address and phone, the intro and Instagram embed, the hours,
-   map and social links, and the footer. The contact form's styles, which the hours column shares,
-   are in contact_form.module.css. Text is sized in em, so the accessibility font size scales it. */
-.page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: var(--main-font);
-
-  background: linear-gradient(
-    180deg,
-    var(--background) 20%,
-    var(--gradient-end) 100%
-  );
-  min-height: 100vh;
-}
-
+   map and social links. The page's background and the footer are in layout.module.css and
+   footer.module.css. The contact form's styles, which the hours column shares, are in
+   contact_form.module.css. Text is sized in em, so the accessibility font size scales it. */
 .main {
   display: flex;
   flex-direction: column;
@@ -134,48 +121,11 @@
   border: 0.5px solid var(--border);
 }
 
-.footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--goldenrod);
-  padding-top: 4rem;
-  width: 90vw;
-  border-top: 1px solid var(--border);
-}
-
-.footerName {
-  font-size: 1.375em;
-  margin-bottom: 0.5rem;
-}
-.footerAddress {
-  font-size: 1.125em;
-  margin-bottom: 0.5rem;
-}
-.footerPhone {
-  color: var(--goldenrod);
-  font-size: 1.125em;
-  margin-bottom: 2rem;
-}
-.footerCopyright {
-  margin-bottom: 2rem;
-}
-/* The site credit's link: the footer's colour, underlined as the page's phone link is. */
-.footerCredit {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 @media (max-width: 1200px) {
-  .page {
-    padding: 32px;
-  }
   .igWidget,
   .section,
   .hoursContainer,
-  .hoursSection,
-  .footerBreak {
+  .hoursSection {
     width: 100%;
   }
   .logo,
@@ -215,20 +165,5 @@
   .phone {
     text-align: center;
     font-size: 1.875em;
-  }
-  .footer {
-    border-top: none;
-  }
-  .footerPhone {
-    margin-bottom: 4rem;
-  }
-  .footerBreak {
-    border: 0.5px solid var(--border);
-  }
-  /* The copyright sits 2rem below the footer's line and the page's own 2rem (32px) padding
-     above the bottom of the page, the same space on both sides. */
-  .footerCopyright {
-    padding-top: 2rem;
-    margin-bottom: 0;
   }
 }

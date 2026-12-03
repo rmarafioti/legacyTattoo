@@ -1,22 +1,17 @@
 /* The accessibility menu and its open button (AccessMenu.jsx), styled to match the site: the
-   page's deep purple (--gradient-end, darker in the Dark theme) with its gold-brown borders, the display font for its heading, gold labels, and
-   goldenrod pill buttons like the contact form's Send. */
+   page's deep purple (--gradient-end, darker in the Dark theme) with its gold-brown borders, the
+   display font for its heading, gold labels, and goldenrod pill buttons like the contact form's
+   Send. The button sits in the navbar, and the panel opens from the bottom of the bar at a fixed
+   size: the font size setting scales the page, not the navbar or the menu. */
 .accessIcon {
-  font-size: 70px;
-  padding: 1rem;
-  position: fixed;
-  top: 114px;
-  right: 0px;
-  border-radius: 10px 0 0 10px;
+  padding: 0.5rem;
+  border-radius: 25px;
   background-color: var(--gradient-end);
   border: 1px solid var(--border);
-  border-right: none;
-  z-index: 1000;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  /* A 1em square with the padding inside it (border-box). */
-  width: 1em;
-  height: 1em;
+  /* A square with the padding inside it (border-box). */
+  width: 45.5px;
+  height: 45.5px;
   color: var(--gold);
 }
 
@@ -32,8 +27,8 @@
   font-family: var(--main-font);
   display: flex;
   flex-direction: column;
-  position: fixed;
-  top: 114px;
+  position: absolute;
+  top: 100%;
   right: 0px;
   background: var(--gradient-end);
   border: 1px solid var(--border);
@@ -42,7 +37,7 @@
   border-radius: 25px 0 0 25px;
   width: 400px;
   z-index: 1000;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow);
 }
 
 .menuHeader {
@@ -135,18 +130,7 @@
 }
 
 @media (max-width: 667px) {
-  .accessIcon {
-    font-size: 45px;
-    padding: 0.5rem;
-    top: 1rem;
-    right: 1rem;
-    width: 45.5px;
-    height: 45.5px;
-    border: 1px solid var(--border);
-    border-radius: 25px;
-  }
   .accessMenu {
-    top: calc(2rem + 45.5px);
     border-radius: 0px;
     width: 100%;
     border: none;

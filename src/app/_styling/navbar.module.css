@@ -1,0 +1,129 @@
+/* The navbar (Navbar.jsx): fixed at the top in the page's purple with a drop shadow, Home on the
+   left and the other links on the right, gold on hover, and a hamburger on phones. The page's
+   wrapper (layout.module.css) leaves --navbar-height of room for it. The accessibility font size
+   doesn't reach the navbar, so its em sizes are relative to the browser's base size and the bar
+   stays the same at every step. */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--navbar-height);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1rem;
+  background: var(--gradient-end);
+  box-shadow: var(--shadow);
+  z-index: 1000;
+}
+
+.links,
+.menu,
+.controls {
+  display: flex;
+  align-items: center;
+}
+
+/* Home on the left; Our Artists and Contact pushed to the right, beside the accessibility
+   button. */
+.links {
+  flex: 1;
+}
+
+.menu {
+  list-style: none;
+  margin-left: auto;
+}
+
+.link {
+  font-family: var(--main-font);
+  font-size: 1.125em;
+  color: var(--foreground);
+  padding: 0 1em;
+  transition: color 0.2s;
+}
+
+/* The hamburger: shown on narrow screens only. */
+.menuButton {
+  display: none;
+  font-size: 1.5em;
+  background: none;
+  margin-left: 1rem;
+  cursor: pointer;
+  width: 1em;
+  height: 1em;
+}
+
+/* Three bars, evenly spaced in the button's square. */
+.bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 75%;
+}
+
+.bar {
+  display: block;
+  height: 0.125em;
+  width: 100%;
+  border-radius: 0.0625em;
+  background-color: var(--gold);
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+
+/* Open: the top and bottom bars meet in the middle and cross, and the middle bar fades out. The
+   bars' centres are 0.3125em apart (half of 75% of the 1em button, less half a bar). */
+.barsOpen .bar:nth-child(1) {
+  transform: translateY(0.3125em) rotate(45deg);
+}
+.barsOpen .bar:nth-child(2) {
+  opacity: 0;
+}
+.barsOpen .bar:nth-child(3) {
+  transform: translateY(-0.3125em) rotate(-45deg);
+}
+
+/* Hover only on non-touch devices, as for the rest of the site. */
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--gold);
+  }
+}
+
+/* No motion for visitors who ask their system for less. */
+@media (prefers-reduced-motion: reduce) {
+  .link,
+  .bar {
+    transition: none;
+  }
+}
+
+@media (max-width: 667px) {
+  .menuButton {
+    display: flex;
+    align-items: center;
+  }
+  /* The hamburger menu: hidden until opened, then a column under the bar. */
+  .menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    background: var(--gradient-end);
+    box-shadow: var(--shadow);
+  }
+  .menu.open {
+    display: flex;
+  }
+  .menu .link {
+    display: block;
+    padding: 1em;
+  }
+}

@@ -1,6 +1,6 @@
 # Legacy Tattoo Chicago
 
-The website of Legacy Tattoo Chicago, a tattoo shop at 2828 N. Milwaukee Ave.: one static Next.js page with the shop's details, hours, map, Instagram feed and an appointment request form (sent by EmailJS). Live at https://www.legacytattoochicago.com. Built by 3D Web Dev from the `frontend_scaffold` template.
+The website of Legacy Tattoo Chicago, a tattoo shop at 2828 N. Milwaukee Ave.: a static Next.js site with the shop's details, hours, map, Instagram feed and an appointment request form (sent by EmailJS) on the home page, and an Our Artists page listing the shop's artists from the 3D Web Dev Headless CMS. Live at https://www.legacytattoochicago.com. Built by 3D Web Dev from the `frontend_scaffold` template.
 
 ## Local setup
 

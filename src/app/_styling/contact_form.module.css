@@ -2,6 +2,8 @@
    (ContactButton.jsx). .contactSection and .contactUs are shared with the page's hours column.
    Text is sized in em, so the accessibility font size scales it. */
 .contactSection {
+  /* /#contactform and the Contact Us button land just below the fixed navbar. */
+  scroll-margin-top: var(--navbar-height);
   margin: 0rem 4rem 0rem 4rem;
   padding-top: 4rem;
   padding-bottom: 4rem;

@@ -1,0 +1,23 @@
+/* The wrapper around every page (layout.js): the page's black → purple gradient, with room at the
+   top for the fixed navbar. */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--main-font);
+  padding-top: var(--navbar-height);
+
+  background: linear-gradient(
+    180deg,
+    var(--background) 20%,
+    var(--gradient-end) 100%
+  );
+  min-height: 100vh;
+}
+
+@media (max-width: 1200px) {
+  .page {
+    padding: 32px;
+    padding-top: calc(var(--navbar-height) + 32px);
+  }
+}
