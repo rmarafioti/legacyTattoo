@@ -1,0 +1,56 @@
+/* One artist's page (artists/[slug]/page.js): their name, photo, bio, email and links in a
+   column. The 404 page (not-found.js) uses the same column, heading and link. Text is sized in
+   em, so the accessibility font size scales it. */
+
+/* The full width of the page, so the photo's max-width: 100% caps it at the screen on a phone. */
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  font-family: var(--main-font);
+}
+
+/* The bio, email and links: the home page's copy size (landing_page.module.css → .copy). */
+.bio,
+.links,
+.main > .link {
+  font-size: 1.25em;
+}
+
+/* The home page's tagline size (landing_page.module.css → .tagLine). */
+.heading {
+  font-family: var(--display-font);
+  font-size: 1.875em;
+  font-weight: normal;
+}
+
+/* The same size as a card's photo on Our Artists, in the site's portrait (4:5) frame.
+   Functional: a large photo never overflows its container. */
+.photo {
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+/* Functional: the bio's line breaks show. */
+.bio {
+  white-space: pre-line;
+  max-width: 600px;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  list-style: none;
+}
+
+/* The email and the links: the page's colour, underlined as the footer's credit is. */
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

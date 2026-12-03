@@ -10,9 +10,10 @@
   font-family: var(--main-font);
 }
 
+/* The home page's tagline size (landing_page.module.css → .tagLine). */
 .heading {
   font-family: var(--display-font);
-  font-size: 2em;
+  font-size: 1.875em;
   font-weight: normal;
 }
 
@@ -44,9 +45,15 @@
   object-fit: cover;
 }
 
+/* The home page's copy size (landing_page.module.css → .copy). */
 .name {
   font-size: 1.25em;
   font-weight: normal;
+}
+
+/* The name's link to the artist's page keeps the page's colour. */
+.nameLink {
+  color: inherit;
 }
 
 /* Phones: one card per line. */
