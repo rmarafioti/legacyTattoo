@@ -18,6 +18,12 @@
   --box-border: transparent;
   /* How the browser draws the form fields' own parts (dropdown list, placeholder). */
   --field-scheme: light;
+  /* The drop shadow under the navbar and the accessibility menu. */
+  --shadow: 0px 4px 6px rgba(0, 0, 0, 0.4);
+  /* The fixed navbar's height, in rem so it stays the same at every accessibility font size, as
+     the navbar does. The page's wrapper leaves this much room at the top, and the contact form
+     scrolls to just below it. */
+  --navbar-height: 5rem;
 }
 
 /* Dark theme: chosen in the accessibility menu (data-theme on <html>, set by AppWrapper). The

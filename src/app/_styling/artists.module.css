@@ -1,0 +1,57 @@
+/* The Our Artists page (artists/page.js): the artists as cards, two per line (one on phones),
+   each photo the same size. Text is sized in em, so the accessibility font size scales it. */
+
+/* The full width of the page, so the list's max-width: 100% caps it at the screen on a phone. */
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  font-family: var(--main-font);
+}
+
+.heading {
+  font-family: var(--display-font);
+  font-size: 2em;
+  font-weight: normal;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+  list-style: none;
+  width: 600px;
+  max-width: 100%;
+}
+
+/* Two cards per line: each half the list, less half the gap between them. */
+.artist {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 calc(50% - 1rem);
+}
+
+/* Every photo fills its card's width in the site's portrait (4:5) frame, so all are the same
+   size. Functional: a large photo never overflows its container. */
+.photo {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.name {
+  font-size: 1.25em;
+  font-weight: normal;
+}
+
+/* Phones: one card per line. */
+@media (max-width: 667px) {
+  .artist {
+    flex-basis: 100%;
+  }
+}
