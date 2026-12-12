@@ -1,16 +1,21 @@
 // The home page: the logo, address and phone, the intro and the Instagram embed, the hours, map and
-// social links, and the contact form. Its metadata comes from the layout, which also renders the
+// social links, and the contact form, whose artists are the staff profiles from the CMS. Its metadata comes from the layout, which also renders the
 // navbar, the page's background and the footer.
 import Image from "next/image";
 
 import ContactButton from "@/app/_components/ContactButton";
 import ContactForm from "@/app/_components/forms/ContactForm";
 import { facebookIcon, instagramIcon, logoPhoto } from "@/app/_data/photos";
+import { ADDRESS, PHONE, PHONE_HREF } from "@/app/_data/site";
+import { getStaffProfiles } from "@/app/_lib/getStaffProfiles";
 
 import styles from "@/app/_styling/landing_page.module.css";
 import contactStyles from "@/app/_styling/contact_form.module.css";
 
-export default function Home() {
+export default async function Home() {
+  const profiles = await getStaffProfiles();
+  const artistNames = profiles.map((profile) => profile.name);
+
   return (
     <main className={styles.main}>
       <div>
@@ -23,9 +28,9 @@ export default function Home() {
           className={styles.logo}
         />
       </div>
-      <p className={styles.address}>2828 N. Milwaukee Ave.</p>
-      <a className={styles.phone} href="tel:+17736979793">
-        773.697.9793
+      <p className={styles.address}>{ADDRESS}</p>
+      <a className={styles.phone} href={PHONE_HREF}>
+        {PHONE}
       </a>
 
       <ContactButton />
@@ -107,7 +112,7 @@ export default function Home() {
           </a>
         </section>
         <div className={styles.break}></div>
-        <ContactForm />
+        <ContactForm artists={artistNames} />
       </div>
     </main>
   );

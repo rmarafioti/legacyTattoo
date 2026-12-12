@@ -1,20 +1,23 @@
-/* The Our Artists page (artists/page.js): the artists as cards, two per line (one on phones),
-   each photo the same size. Text is sized in em, so the accessibility font size scales it. */
+/* The Our Artists page (artists/page.js): the intro, then the artists as cards, three per line
+   (one on phones), each photo the same size, the name revealed over it on hover. Text is sized in em, so the accessibility font size scales it. */
 
-/* The full width of the page, so the list's max-width: 100% caps it at the screen on a phone. */
-.main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  font-family: var(--main-font);
+/* The heading (layout.module.css → .pageHeading), centred with the home page tagline's room
+   below (landing_page.module.css → .tagLine). */
+.heading {
+  text-align: center;
+  padding: 0 0 2rem;
 }
 
-/* The home page's tagline size (landing_page.module.css → .tagLine). */
-.heading {
-  font-family: var(--display-font);
-  font-size: 1.875em;
-  font-weight: normal;
+/* The intro: the home page's copy (landing_page.module.css → .copy) in size, line spacing,
+   justification and the room above and below. No side padding, so its edges line up with the
+   cards' at every width. */
+.intro {
+  text-align: justify;
+  font-size: 1.25em;
+  line-height: 2;
+  padding: 1rem 0;
+  width: 900px;
+  max-width: 100%;
 }
 
 .list {
@@ -22,17 +25,46 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 2rem;
-  list-style: none;
-  width: 600px;
+  margin: 3rem 0 0;
+  width: 900px;
   max-width: 100%;
 }
 
-/* Two cards per line: each half the list, less half the gap between them. */
+/* Three cards per line: each a third of the list, less its share of the two gaps. */
 .artist {
+  display: flex;
+  flex: 0 0 calc((100% - 4rem) / 3);
+}
+
+/* The card is one link: the name above the photo, in the page's colour. */
+.card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 0 0 calc(50% - 1rem);
+  width: 100%;
+  color: inherit;
+}
+
+/* The home page's copy size (landing_page.module.css → .copy). */
+.name {
+  font-size: 1.25em;
+  font-weight: normal;
+}
+
+/* The photo and the name. On touch screens the name sits above the photo; with a mouse it is
+   laid over the photo's middle (below). The lift and tilt move the frame, so the name and the
+   border move with the photo; a transform never moves the other cards. */
+.photoFrame {
+  --photo-border: 2px;
+  /* The lift and tilt and the border share one timing; the name slides in more slowly, with
+     the same easing. */
+  --reveal-time: 0.3s;
+  --slide-time: 0.6s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  transition: transform var(--reveal-time) ease-out;
 }
 
 /* Every photo fills its card's width in the site's portrait (4:5) frame, so all are the same
@@ -45,20 +77,101 @@
   object-fit: cover;
 }
 
-/* The home page's copy size (landing_page.module.css → .copy). */
-.name {
-  font-size: 1.25em;
-  font-weight: normal;
+/* The gold border, laid over the photo's edge so it never resizes it, and above the name's
+   band. Hidden until the card is hovered or focused, then faded in. */
+.photoFrame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--photo-border) solid var(--gold);
+  opacity: 0;
+  transition: opacity var(--reveal-time) ease-out;
+  pointer-events: none;
 }
 
-/* The name's link to the artist's page keeps the page's colour. */
-.nameLink {
-  color: inherit;
+/* Keyboard focus shows the same gold border as a hover, beside the browser's focus ring (kept,
+   so a card without a photo still shows its focus). */
+.card:focus-visible .photoFrame::after {
+  opacity: 1;
 }
 
-/* Phones: one card per line. */
+/* Hover only on non-touch devices, as for the site's buttons. With a mouse, the name is a band
+   across the photo's middle, hidden until the card is hovered or focused, then sliding in from
+   the left: darkened (for contrast on any photo) and blurred (to quiet the photo behind it). */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .photoFrame {
+    transform: var(--hover-lift);
+  }
+
+  .card:hover .photoFrame::after {
+    opacity: 1;
+  }
+
+  .nameReveal {
+    position: absolute;
+    top: 50%;
+    /* Inside the photo's border, so the gold border shows over the band's ends. */
+    left: var(--photo-border);
+    right: var(--photo-border);
+    padding: 0.75em 0;
+    text-align: center;
+    background: var(--name-band);
+    backdrop-filter: blur(6px);
+    transform: translateY(-50%);
+    /* The band itself never moves, so its blur never lags behind: it is uncovered from the
+       left by a clip, while the name inside moves with the clip's edge. Together they read as
+       one band sliding in. */
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--slide-time) ease-out;
+  }
+
+  /* As wide as the band, starting one band-width to the left, so its right edge travels with
+     the clip's edge. */
+  .nameText {
+    display: block;
+    transform: translateX(-100%);
+    transition: transform var(--slide-time) ease-out;
+  }
+
+  .card:hover .nameReveal,
+  .card:focus-visible .nameReveal {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .card:hover .nameText,
+  .card:focus-visible .nameText {
+    transform: translateX(0);
+  }
+}
+
+/* Visitors who ask for less motion: no lift, tilt or slide. The border fades in and the name
+   appears at once. */
+@media (prefers-reduced-motion: reduce) {
+  .photoFrame,
+  .nameReveal,
+  .nameText {
+    transition: none;
+  }
+
+  .card:hover .photoFrame {
+    transform: none;
+  }
+}
+
+/* The home page's copy tightens its line spacing at the same width. */
+@media (max-width: 1200px) {
+  .intro {
+    line-height: 1.5;
+  }
+}
+
+/* Phones: one card per line, the name at the page heading's size. */
 @media (max-width: 667px) {
   .artist {
     flex-basis: 100%;
+  }
+
+  .name {
+    font-size: 1.875em;
   }
 }

@@ -26,14 +26,79 @@
 }
 
 /* Home on the left; Our Artists and Contact pushed to the right, beside the accessibility
-   button. */
+   button. The links and the menu span the bar's full height, so the Our Artists item can too. */
 .links {
   flex: 1;
+  align-self: stretch;
 }
 
 .menu {
-  list-style: none;
   margin-left: auto;
+  align-self: stretch;
+}
+
+/* Our Artists and its arrow. The full height of the bar, so its dropdown hangs from the bar's
+   bottom edge with no gap the mouse could fall through on its way down. */
+.artistsItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+}
+
+/* The arrow that opens the artists: gold like the hamburger's bars, turning over when open. */
+.arrowButton {
+  display: flex;
+  align-items: center;
+  padding: 0.25em;
+  margin-left: -0.75em;
+  background: none;
+  color: var(--gold);
+  font-size: 0.875em;
+  cursor: pointer;
+}
+
+.arrowButton svg {
+  transition: transform 0.3s ease;
+}
+
+.arrowOpen svg {
+  transform: rotate(180deg);
+}
+
+/* The artists, under the bar in its purple and drop shadow. It slides down to open
+   (slide.module.css → .slideDown), on hover with a mouse or by the arrow. */
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  /* As wide as the longest name, and at least as wide as Our Artists: a box placed against the
+     item would otherwise be capped at the item's width, and the list clips what doesn't fit. */
+  width: max-content;
+  min-width: 100%;
+  background: var(--gradient-end);
+  box-shadow: var(--shadow);
+}
+
+/* Its room above and below is the first and last names' margins, not padding, so nothing shows
+   while it is closed (slide.module.css → .slideContent). */
+.dropdownList {
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdownList li:first-child {
+  margin-top: 0.5em;
+}
+
+.dropdownList li:last-child {
+  margin-bottom: 0.5em;
+}
+
+.dropdown .link {
+  display: block;
+  padding: 0.5em 1em;
+  white-space: nowrap;
 }
 
 .link {
@@ -94,11 +159,32 @@
   }
 }
 
+/* With a mouse, above the hamburger's width, hovering Our Artists turns the arrow over as the
+   artists slide down (slide.module.css → .openOnHover). */
+@media (hover: hover) and (pointer: fine) and (min-width: 668px) {
+  .artistsItem:hover .arrowButton svg {
+    transform: rotate(180deg);
+  }
+}
+
 /* No motion for visitors who ask their system for less. */
 @media (prefers-reduced-motion: reduce) {
   .link,
-  .bar {
+  .bar,
+  .arrowButton svg {
     transition: none;
+  }
+}
+
+/* Wider screens: the hamburger's panel steps aside (no box, never hidden) and the links sit in
+   the bar; the menu isn't clipped, so the artist dropdown can hang below it. */
+@media (min-width: 668px) {
+  .menuPanel {
+    display: contents;
+    visibility: visible;
+  }
+  .links .menu {
+    overflow: visible;
   }
 }
 
@@ -107,23 +193,51 @@
     display: flex;
     align-items: center;
   }
-  /* The hamburger menu: hidden until opened, then a column under the bar. */
-  .menu {
-    display: none;
+  /* The hamburger's panel: under the bar, sliding down when opened (slide.module.css). */
+  .menuPanel {
     position: absolute;
     top: 100%;
     left: 0;
     width: 100%;
-    flex-direction: column;
-    align-items: flex-start;
     background: var(--gradient-end);
     box-shadow: var(--shadow);
   }
-  .menu.open {
-    display: flex;
+  /* Flush left across the panel: no auto margin pushing it right as on wider screens. */
+  .menu {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-left: 0;
   }
   .menu .link {
     display: block;
     padding: 1em;
+  }
+  /* In the hamburger, the artists are an indented list under Our Artists, in the flow, sliding
+     open the same way on a tap of the arrow. */
+  .artistsItem {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .arrowButton {
+    margin-left: 0;
+  }
+  .dropdown {
+    position: static;
+    width: 100%;
+    box-shadow: none;
+  }
+  .dropdownList {
+    padding-left: 1em;
+  }
+  .dropdownList li:first-child,
+  .dropdownList li:last-child {
+    margin: 0;
+  }
+  /* A thin line between each artist. */
+  .dropdownList li + li {
+    border-top: 1px solid var(--border);
+  }
+  .menu .dropdown .link {
+    padding: 0.75em 1em;
   }
 }

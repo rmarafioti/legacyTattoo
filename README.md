@@ -32,4 +32,4 @@ CI (`.github/workflows/ci.yml`, copied from client-kit) runs on every pull reque
 - `docs/cms/`: how the site talks to the 3D Web Dev Headless CMS. Synced from client-kit; never edited here.
 - `docs/site.md`: this site's details, the contact form's fields and its quirks.
 
-To change the artists in the contact form, edit `ARTISTS` in `src/app/_data/contactOptions.js`.
+The contact form's artists come from the CMS's staff profiles, the same as Our Artists: publish or draft an artist in the CMS to change them.

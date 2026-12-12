@@ -1,5 +1,5 @@
 // Holds the visitor's accessibility settings (theme, plain font, font size), renders the navbar
-// with the accessibility menu in it, and applies the settings: the theme to <html data-theme>, the
+// with the accessibility menu in it (and the artists, from the layout, for its dropdown), and applies the settings: the theme to <html data-theme>, the
 // font settings to the page content, and Remove Font Style alone to the navbar's links (the navbar
 // stays the same size at every font size step, and the menu's own panel keeps its fonts). The
 // settings are saved in the visitor's browser and restored on their next visit
@@ -24,7 +24,7 @@ import {
   subscribeToSettings,
 } from "@/app/_lib/accessibilitySettings";
 
-export default function AppWrapper({ children }) {
+export default function AppWrapper({ artists, children }) {
   const settings = useSyncExternalStore(
     subscribeToSettings,
     getSettings,
@@ -74,6 +74,7 @@ export default function AppWrapper({ children }) {
   return (
     <>
       <Navbar
+        artists={artists}
         fontClassName={fontClassName}
         accessMenu={
           <AccessMenu

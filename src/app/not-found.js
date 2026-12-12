@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { SITE_NAME } from "@/app/_data/site";
 
-import styles from "@/app/_styling/artist.module.css";
+import layout from "@/app/_styling/layout.module.css";
 
 export const metadata = {
   title: `Page not found | ${SITE_NAME}`,
@@ -12,9 +12,9 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <main className={styles.main}>
-      <h1 className={styles.heading}>Page not found</h1>
-      <Link className={styles.link} href="/">
+    <main className={layout.pageMain}>
+      <h1 className={layout.pageHeading}>Page not found</h1>
+      <Link className={layout.pageLink} href="/">
         Back to the home page
       </Link>
     </main>

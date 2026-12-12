@@ -67,7 +67,8 @@
   color: var(--gold);
   font-size: 1.25em;
   line-height: 2;
-  padding: 1rem;
+  /* No side padding, so the text's edges line up with the blocks around it. */
+  padding: 1rem 0;
   width: 460px;
 }
 
@@ -145,7 +146,7 @@
   .copy {
     color: var(--goldenrod);
     line-height: 1.5;
-    padding: 0rem 1rem 4rem 1rem;
+    padding: 0rem 0rem 4rem 0rem;
   }
   .igWidget {
     height: 235px;
