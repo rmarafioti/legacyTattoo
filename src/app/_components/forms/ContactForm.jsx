@@ -1,5 +1,5 @@
-// The site's contact form: name, email, phone, artist, preferred day and message. Checks the
-// fields in the browser, sends them with EmailJS, then shows the success modal.
+// The site's contact form: name, email, phone, artist, preferred day and message. The artists are
+// the names of the CMS's staff profiles, given by the home page. Checks the fields in the browser, sends them with EmailJS, then shows the success modal.
 //
 // EmailJS sends from the browser with its ids inline: the one standing exception to the
 // template's "never send the contact form from the browser" rule, until the client agrees to move
@@ -10,7 +10,11 @@ import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 
 import FormModal from "./FormModal";
-import { ARTISTS, PREFERRED_DAYS } from "@/app/_data/contactOptions";
+import {
+  NO_PREFERENCE,
+  PREFERRED_DAYS,
+  UNPUBLISHED_ARTISTS,
+} from "@/app/_data/contactOptions";
 import { useModal } from "@/app/_hooks/useModal";
 import { formatPhone } from "@/app/_lib/formatPhone";
 import {
@@ -45,13 +49,21 @@ const ERROR_FIELDS = [
   "user_message",
 ];
 
-export default function ContactForm() {
+// artists: the shop's artists' names, in the site owner's order.
+export default function ContactForm({ artists }) {
   const formRef = useRef(null);
   const [formValues, setFormValues] = useState(EMPTY_MESSAGE);
   const [validationError, setValidationError] = useState(NO_ERRORS);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSendFailed, setHasSendFailed] = useState(false);
   const { isOpen, openModal, closeModal } = useModal();
+
+  // No Preference, the CMS's artists, then the unpublished ones the CMS doesn't list yet.
+  const artistChoices = [
+    NO_PREFERENCE,
+    ...artists,
+    ...UNPUBLISHED_ARTISTS.filter((name) => !artists.includes(name)),
+  ];
 
   function handleInputChange(event) {
     const { name, value } = event.target;
@@ -149,7 +161,7 @@ export default function ContactForm() {
           onChange={handleInputChange}
         >
           <option value="">Artist of choice</option>
-          {ARTISTS.map((artist) => (
+          {artistChoices.map((artist) => (
             <option key={artist} value={artist}>
               {artist}
             </option>

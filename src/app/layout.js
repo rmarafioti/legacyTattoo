@@ -1,12 +1,16 @@
-// The root layout around the page: the site's two fonts (as CSS variables on <body>), the
-// accessibility settings (AppWrapper) around the page content, and the site-wide metadata. The
-// favicon is src/app/favicon.ico.
+// The root layout around every page: the site's two fonts (as CSS variables on <body>), the
+// accessibility settings and the navbar (AppWrapper, given the artists from the CMS for its Our
+// Artists dropdown), the page's background (with the fade-in) and the footer around the page
+// content, and the site-wide metadata. The favicon is src/app/favicon.ico.
 import { Assistant, Cactus_Classical_Serif } from "next/font/google";
 
 import AppWrapper from "@/app/_components/AppWrapper";
+import Footer from "@/app/_components/Footer";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/app/_data/site";
+import { getStaffProfiles } from "@/app/_lib/getStaffProfiles";
 
 import "./globals.css";
+import styles from "@/app/_styling/layout.module.css";
 
 // The body font.
 const assistant = Assistant({
@@ -28,11 +32,20 @@ export const metadata = {
   description: SITE_DESCRIPTION,
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const profiles = await getStaffProfiles();
+  // Only what the navbar shows goes to the browser.
+  const artists = profiles.map(({ name, slug }) => ({ name, slug }));
+
   return (
     <html lang="en">
       <body className={`${assistant.variable} ${cactus.variable}`}>
-        <AppWrapper>{children}</AppWrapper>
+        <AppWrapper artists={artists}>
+          <div className={`${styles.page} fade-in`}>
+            {children}
+            <Footer />
+          </div>
+        </AppWrapper>
       </body>
     </html>
   );

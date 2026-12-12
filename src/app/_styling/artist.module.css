@@ -1,0 +1,126 @@
+/* One artist's page (artists/[slug]/page.js): the photo on the left, their name, bio, and email
+   and links as a row of buttons on the right (at 667px and below, one column: name, photo,
+   bio, buttons, the photo full width), then the portfolio. The page column and heading are layout.module.css's. Text
+   is sized in em, so the accessibility font size scales it. */
+
+/* The profile and the portfolio: as wide as the profile (centred by .main), capped at the
+   screen. The portfolio takes this width without adding to it (portfolio.module.css). */
+.content {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+
+/* The photo beside the text; they stack on a phone (the media query below). The text column
+   stretches to the photo's height, so its buttons can sit at the photo's bottom edge. */
+.profile {
+  display: flex;
+  gap: 2em;
+  max-width: 100%;
+}
+
+/* The name, bio, email and links, lined up on the left beside the photo. */
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* The same size as a card's photo on Our Artists, in the site's portrait (4:5) frame.
+   Functional: a large photo never overflows its container. */
+.photo {
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+/* A step smaller than the home page's copy, with room below the name. */
+.bio {
+  font-size: 1.125em;
+  max-width: 600px;
+  margin-top: 1em;
+}
+
+/* One section of the bio (the bio split at its blank lines). Functional: its own line breaks
+   show. The bottom margin is the space between sections. */
+.bioParagraph {
+  white-space: pre-line;
+  margin: 0 0 0.75em;
+}
+
+/* margin-top: auto pushes the row to the bottom of the text column, level with the photo's
+   bottom edge when the bio is short; a long bio pushes it below. */
+.contactLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+  margin: auto 0 0;
+}
+
+/* The email and each link: the goldenrod button (button.module.css) at the accessibility
+   menu's Reset size (access_menu.module.css → .resetButton). */
+.contactLink {
+  composes: goldenrodButton from "./button.module.css";
+  display: block;
+  width: 120px;
+  padding: 0.5rem;
+  font-size: 1em;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 667px) {
+  /* The full width of the screen (inside the page's padding). */
+  .content {
+    width: 100%;
+  }
+
+  /* One column, in the order name, photo, bio, buttons (the portfolio follows .profile). Every
+     item spans the full width. */
+  .profile {
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  /* The text column dissolves, so the name, bio and buttons become items of .profile and the
+     name can go above the photo. */
+  .details {
+    display: contents;
+  }
+
+  /* The name (the page's heading) goes first, above the photo. */
+  .name {
+    order: -1;
+    margin-bottom: 0;
+  }
+
+  /* The full width, the same size as a card's photo on Our Artists (artists.module.css). */
+  .photo {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  /* The column's gap is the room above the bio. */
+  .bio {
+    margin-top: 0;
+  }
+
+  /* The buttons share the full width, 1.5rem apart. */
+  .contactLinks {
+    gap: 1.5rem;
+  }
+
+  /* Each button grows to fill its share of the row, and is at least the desktop width (120px),
+     so a profile with many links wraps onto a second row rather than squeezing them. */
+  .contactLinks li {
+    flex: 1 1 120px;
+  }
+
+  .contactLink {
+    width: 100%;
+  }
+}

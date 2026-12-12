@@ -1,22 +1,23 @@
 /* The accessibility menu and its open button (AccessMenu.jsx), styled to match the site: the
-   page's deep purple (--gradient-end, darker in the Dark theme) with its gold-brown borders, the display font for its heading, gold labels, and
-   goldenrod pill buttons like the contact form's Send. */
+   page's deep purple (--gradient-end, darker in the Dark theme) with its gold-brown borders, the
+   display font for its heading, gold labels, and goldenrod pill buttons like the contact form's
+   Send. The button sits in the navbar, and the panel slides in to the left from past the right
+   edge, under the bar (slide.module.css → .slideLeft), at a fixed size: the font size setting scales
+   the page, not the navbar or the menu. */
+/* The button and the panel together (useDismiss's inside), with no box of its own. */
+.accessControl {
+  display: contents;
+}
+
 .accessIcon {
-  font-size: 70px;
-  padding: 1rem;
-  position: fixed;
-  top: 114px;
-  right: 0px;
-  border-radius: 10px 0 0 10px;
+  padding: 0.5rem;
+  border-radius: 25px;
   background-color: var(--gradient-end);
   border: 1px solid var(--border);
-  border-right: none;
-  z-index: 1000;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  /* A 1em square with the padding inside it (border-box). */
-  width: 1em;
-  height: 1em;
+  /* A square with the padding inside it (border-box). */
+  width: 45.5px;
+  height: 45.5px;
   color: var(--gold);
 }
 
@@ -32,8 +33,8 @@
   font-family: var(--main-font);
   display: flex;
   flex-direction: column;
-  position: fixed;
-  top: 114px;
+  position: absolute;
+  top: 100%;
   right: 0px;
   background: var(--gradient-end);
   border: 1px solid var(--border);
@@ -42,7 +43,7 @@
   border-radius: 25px 0 0 25px;
   width: 400px;
   z-index: 1000;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow);
 }
 
 .menuHeader {
@@ -51,20 +52,16 @@
   padding: 1rem 1rem 1rem 0rem;
 }
 
-/* Reset: the site's goldenrod pill button. */
+/* Reset: the site's goldenrod button (button.module.css). */
 .resetButton {
+  composes: goldenrodButton from "./button.module.css";
   font-family: var(--main-font);
   font-size: 1em;
   font-weight: 600;
-  color: var(--button-text);
-  background-color: var(--button);
-  border-radius: 128px;
   padding: 0.5rem;
   width: 120px;
   align-self: flex-end;
   margin: 1rem 0rem 0.5rem 0rem;
-  cursor: pointer;
-  transition: background-color 0.2s;
 }
 
 .headerSection,
@@ -92,16 +89,12 @@
   width: 180px;
 }
 
-/* Close (X), and the font size − and +: goldenrod circles. */
+/* Close (X), and the font size − and +: the goldenrod button (button.module.css) as a circle. */
 .iconButton {
+  composes: goldenrodButton from "./button.module.css";
   font-size: 2em;
-  color: var(--button-text);
-  background-color: var(--button);
   padding: 0.6rem;
   margin: 0.4rem;
-  border-radius: 128px;
-  cursor: pointer;
-  transition: background-color 0.2s;
   /* A 1em square, padding inside, as for .accessIcon. */
   width: 1em;
   height: 1em;
@@ -126,27 +119,8 @@
   color: var(--gold);
 }
 
-/* Hover only on non-touch devices, as for the contact form's Send. */
-@media (hover: hover) and (pointer: fine) {
-  .resetButton:hover,
-  .iconButton:hover {
-    background-color: var(--gold);
-  }
-}
-
 @media (max-width: 667px) {
-  .accessIcon {
-    font-size: 45px;
-    padding: 0.5rem;
-    top: 1rem;
-    right: 1rem;
-    width: 45.5px;
-    height: 45.5px;
-    border: 1px solid var(--border);
-    border-radius: 25px;
-  }
   .accessMenu {
-    top: calc(2rem + 45.5px);
     border-radius: 0px;
     width: 100%;
     border: none;

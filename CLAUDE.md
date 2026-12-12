@@ -5,9 +5,9 @@
 
 ## Project Overview
 
-The website of Legacy Tattoo Chicago, a tattoo shop at 2828 N. Milwaukee Ave., Chicago, at `https://www.legacytattoochicago.com`. It is one static page for people looking for a tattoo: the shop's address, phone, intro, Instagram feed, hours and map, and a contact form that requests an appointment with one of the shop's artists. The site is wired to the 3D Web Dev Headless CMS, where its site owner will manage posts and galleries, but no CMS content renders yet: those abilities aren't set up in the portal, and their placement on the site comes in a later issue. Until then everything on the site (the page, layout, styling, its own images) lives in this repo.
+The website of Legacy Tattoo Chicago, a tattoo shop at 2828 N. Milwaukee Ave., Chicago, at `https://www.legacytattoochicago.com`. It is a static site for people looking for a tattoo: the home page (the shop's address, phone, intro, Instagram feed, hours and map, and a contact form that requests an appointment with one of the shop's artists) and an Our Artists page, with a navbar and footer on every page. The site is wired to the 3D Web Dev Headless CMS. Our Artists lists the shop's artists from its Staff Profiles ability; posts and galleries aren't set up in the portal yet. Everything else on the site (the pages, layout, styling, its own images) lives in this repo.
 
-The repo predates `rmarafioti/frontend_scaffold`, the template every 3D Web Dev client website now starts from. It was brought in line with it in issue #18 (the template's layout, tooling, Code Style and accessibility menu, keeping the site's production look) and onboarded to the CMS in issue #20 (`docs/cms/` synced from `client-kit`, `cmsFetch()`, the revalidate route, the CMS image folders, and `client-kit`'s CI).
+The repo predates `rmarafioti/frontend_scaffold`, the template every 3D Web Dev client website now starts from. It was brought in line with it in issue #18 (the template's layout, tooling, Code Style and accessibility menu, keeping the site's production look) and onboarded to the CMS in issue #20 (`docs/cms/` synced from `client-kit`, `cmsFetch()`, the revalidate route, the CMS image folders, and `client-kit`'s CI). Issue #24 added the navbar and the Our Artists page, its first CMS content.
 
 This site has no login, no database, no user accounts and no stored user data.
 
@@ -20,12 +20,12 @@ This site's details (URL, Vercel project, image folder, the page and its section
 ## Tech Stack Summary
 
 - Framework: Next.js 16.4.6 (App Router) / React 19.3.1 / JavaScript
-- Rendering: static. Server Components by default; the one page builds as ○. CMS content, once rendered, is fetched at build/regeneration time.
-- CMS data: one `server-only` `cmsFetch()` (`_lib/cmsFetch.js`) and `src/app/api/revalidate/route.js` for on-demand revalidation. No `getX()` function yet: each comes with its ability.
+- Rendering: static. Server Components by default; `/` and `/artists` build as ○, each artist's page as ●. CMS content is fetched at build/regeneration time.
+- CMS data: one `server-only` `cmsFetch()` (`_lib/cmsFetch.js`), `getStaffProfiles()` (`_lib/getStaffProfiles.js`, for `/artists`, the navbar's artist dropdown through the layout, and the contact form's artists through `/`), `getStaffProfile()` (`_lib/getStaffProfile.js`, for `/artists/<slug>`) and `src/app/api/revalidate/route.js` for on-demand revalidation. Each further `getX()` comes with its ability.
 - Contact form: **EmailJS, sent from the browser, with its service id, template id and public key inline in `ContactForm.jsx`.** This is the one standing exception to the template's "never send the contact form from the browser" rule. It stays until the client agrees to move the form to the CMS.
-- Images: `next/image`. The logo is in the site's own Cloudinary folder (`legacy_tattoo` on cloud `dzpne110u`); the Instagram and Facebook icons are in `public/icons/`. CMS images will come from this site's media folder in 3DWD's Cloudinary account (`docs/site.md`).
+- Images: `next/image`. The logo is in the site's own Cloudinary folder (`legacy_tattoo` on cloud `dzpne110u`); the Instagram and Facebook icons are in `public/icons/`. CMS images (the artists' photos) come from this site's media folder in 3DWD's Cloudinary account (`docs/site.md`).
 - Embeds: the SnapWidget Instagram feed and the Google map, as iframes.
-- Icons: `react-icons` (the accessibility menu)
+- Icons: `react-icons` (the accessibility menu, and the portfolio viewer's arrows and close button). The navbar's hamburger is three CSS bars that morph into an X.
 - Testing: Vitest
 - Hosting: Vercel (project `legacy-tattoo`)
 
@@ -41,27 +41,44 @@ root
 │       ├── api/
 │       │   └── revalidate/
 │       │       └── route.js      *POST only: checks the webhook secret, expires the cms tag (+ its test)
+│       ├── artists/
+│       │   ├── [slug]/
+│       │   │   └── page.js       *an artist's page: photo, bio, email and links from the CMS
+│       │   └── page.js           *Our Artists: an intro, then the staff profiles from the CMS as cards, each a link
 │       ├── _components/
-│       │   ├── AppWrapper.jsx    *Client Component: the accessibility settings, around the page
+│       │   ├── AppWrapper.jsx    *Client Component: the accessibility settings, the navbar, around the page
+│       │   ├── ArtistsMenu.jsx   *Client Component: the navbar's Our Artists link and its dropdown of every artist (+ its test)
 │       │   ├── ContactButton.jsx *Client Component: the Contact Us button (narrow screens), scrolls to the form
+│       │   ├── Footer.jsx        *the footer on every page (rendered by the layout)
+│       │   ├── Navbar.jsx        *Client Component: the fixed navbar, its hamburger and the accessibility button
+│       │   ├── Portfolio.jsx     *Client Component: an artist's portfolio, thumbnails (or a column of photos at 667px and below) (+ its test)
+│       │   ├── PortfolioViewer.jsx *Client Component: the portfolio's modal viewer, with previous, next and close
+│       │   ├── RevealOnScroll.jsx *Client Component: slides its content up and fades it in on scroll, on phones (the portfolio's photos, the Our Artists cards)
 │       │   ├── accessibility/    *AccessMenu.jsx and Toggle.jsx (standard on every site)
 │       │   └── forms/            *ContactForm.jsx (+ its test) and FormModal.jsx (standard on every site)
 │       ├── _data/
-│       │   ├── contactOptions.js *the contact form's artists and preferred days
+│       │   ├── contactOptions.js *the contact form's No Preference choice, unpublished artists (Brian, Xan) and preferred days (its other artists come from the CMS)
 │       │   ├── photos.js         *the site's own images: the logo and the social icons
 │       │   └── site.js           *the site's name, description and production URL (layout metadata)
 │       ├── _hooks/
-│       │   └── useModal.js       *open/closed state for the success modal
+│       │   ├── useDismiss.js     *closes a menu on Escape or a click outside (the artist dropdown, the hamburger, the accessibility menu)
+│       │   ├── useModal.js       *open/closed state (the success modal, the portfolio viewer)
+│       │   ├── usePortfolioViewer.js *the portfolio viewer's open state and current photo (next/previous wrap)
+│       │   └── useRevealOnScroll.js *whether an element has scrolled into view (RevealOnScroll's slide-up fade-in)
 │       ├── _lib/
 │       │   ├── accessibilitySettings.js *the accessibility settings, saved in the visitor's browser (+ its test)
 │       │   ├── cmsFetch.js       *server-only: the only place the CMS is called (+ its test)
 │       │   ├── formatPhone.js    *the phone field's "773 697 9793" format (+ its test)
+│       │   ├── getStaffProfile.js *server-only via cmsFetch: one artist, by slug, for /artists/<slug> (+ its test)
+│       │   ├── getStaffProfiles.js *server-only via cmsFetch: the artists for /artists (+ its test)
+│       │   ├── scrollToContactForm.js *the smooth scroll to the form (Contact Us button, the navbar's Contact on /)
 │       │   └── validateContactMessage.js *the contact form's field checks (+ its test)
-│       ├── _styling/             *all module.css files (snake_case)
+│       ├── _styling/             *all module.css files (snake_case); shared: layout (the page column and heading), button (the goldenrod pill), slide (every menu's slide), reveal (the scroll reveal)
 │       ├── favicon.ico
 │       ├── globals.css           *global styling, the theme variables, the accessibility font settings
-│       ├── layout.js             *root layout (the two fonts, AppWrapper, site-wide metadata)
-│       └── page.js               *the site's only page
+│       ├── not-found.js          *the site's 404 page (a wrong address, a draft or unknown artist)
+│       ├── layout.js             *root layout (the two fonts, the artists for the navbar's dropdown, AppWrapper, the page's background, the footer, site-wide metadata)
+│       └── page.js               *the home page (the staff profiles' names for the contact form's artists)
 ├── public/
 │   └── icons/                    *instagram.png and facebook.svg
 ├── docs/
@@ -109,11 +126,12 @@ root
 
 These are part of every 3D Web Dev client website. They are restyled per site but never removed without Rich saying so.
 
-- **The accessibility menu** (`_components/accessibility/`): Theme, Remove Font Style (a plain system font) and Font Size (four steps), with Reset. Every control is a real button, reachable and usable by keyboard. Styled to match the site: the page's deep purple (`--gradient-end`) for the panel and its open button, gold-brown borders, gold labels, goldenrod pill buttons. Particular to this site, by Rich's decision:
+- **The accessibility menu** (`_components/accessibility/`): Theme, Remove Font Style (a plain system font) and Font Size (four steps), with Reset. Every control is a real button, reachable and usable by keyboard. It closes with its button, Escape (the focus returns to its button) or a click outside, like the navbar's other menus (`_hooks/useDismiss.js`). Styled to match the site: the page's deep purple (`--gradient-end`) for the panel and its open button, gold-brown borders, gold labels, goldenrod pill buttons. Particular to this site, by Rich's decision:
+  - **Its open button is in the navbar**, and the panel slides in to the left from the right edge, under the bar. Every menu's slide (this panel, the navbar's artist dropdown) is one shared set of rules in `_styling/slide.module.css`, timed by `--menu-slide-time` in `globals.css`; a new sliding menu uses it rather than its own. The panel keeps its own size and fonts (it sits outside the Remove Font Style class and the Font Size wrapper), so the settings change the page, not the menu. The navbar's links take Remove Font Style but not Font Size.
   - **The theme does not follow the system preference.** Every visitor starts on the site's own look (black → purple gradient, white and gold text), on a light or a dark system. The menu's Dark theme switches to a plainer dark look (black → purplish-black, white and gold text only), set as `data-theme="dark"` on `<html>`; Reset goes back. In the Dark theme the form fields and the success modal's box are a black-purple (`#2a0a2a`, a step lighter than the page) with white text and a gold-brown edge; the buttons stay goldenrod.
   - **Remove Font Style** redefines `--main-font` (Assistant) and `--display-font` (Cactus Classical Serif) to Arial inside the page (`.accessible-font` in `globals.css`).
   - **The settings are remembered** in the visitor's own browser (`localStorage`, `_lib/accessibilitySettings.js`, read through `useSyncExternalStore`) and restored on their next visit, and across open tabs. The server renders the defaults, so a saved setting applies just after the page loads. With storage blocked, they last for the visit. This is new to this site; the template resets on reload.
-  - **Font Size** sets 16, 18, 20 or 22px on the page wrapper (`AppWrapper.jsx`). The site's text is sized in `em`, relative to it, so every step scales it; a new font size must be in `em` too, or it won't scale.
+  - **Font Size** sets 16, 18, 20 or 22px on the page wrapper (`AppWrapper.jsx`). The site's text is sized in `em`, relative to it, so every step scales it; a new font size must be in `em` too, or it won't scale. The navbar is outside it and stays the same size at every step (Rich's decision); `--navbar-height` is in `rem` for that reason, so the page's top padding and the contact form's `scroll-margin-top` always match the bar.
 - **The contact form** (`_components/forms/`): name, email, a required US 10-digit phone, artist, preferred day and message, checked in the browser by `_lib/validateContactMessage.js`, sent by EmailJS (see Tech Stack), then a success modal. Its fields are recorded in `docs/site.md`. The field `name`s are the EmailJS template's variables and must not change.
 
 ## Anti-Patterns to Avoid
@@ -134,7 +152,7 @@ No `useEffect` or client-side hook that calls the CMS. `cmsFetch()` imports `ser
 Fast static pages and SEO are why this site exists. Don't use `cookies()`, `headers()`, `searchParams`, `cache: "no-store"` or `dynamic = "force-dynamic"` on any page. After any change, confirm in the `next build` output that `/` (and any page that renders CMS content) is still ○ or ●, not ƒ. `/api/revalidate` is a route handler and builds as ƒ by design.
 
 **Never make a page a Client Component:**
-Pages and layouts stay Server Components, so they can export `metadata` and call `getX()`. `"use client"` goes only on a small interactive island (the accessibility menu, the contact form, the Contact Us button).
+Pages and layouts stay Server Components, so they can export `metadata` and call `getX()`. `"use client"` goes only on a small interactive island (the accessibility menu, the contact form, the Contact Us button, the portfolio, the scroll reveal, the navbar's artist dropdown).
 
 **Never render CMS text as HTML:**
 A post paragraph's text is rendered through FormattedText (`docs/cms/posts.md`, Paragraph formatting), which builds `<b>`, `<i>` and `<a>` elements from its markup. All other CMS text is a plain React text node. Never use `dangerouslySetInnerHTML`.
@@ -163,13 +181,13 @@ Add `"use client"` only to a small interactive island. No Context or state libra
 The site's own images live in its Cloudinary folder or in `public/` (`docs/site.md`), listed in `_data/photos.js`, with real `width`, `height` and alt. Never hotlink an image from another site.
 
 **The site's own data:**
-Data the site uses (its images, the artists list, its name and URL) lives in `_data/`. When the shop's artists change, edit `ARTISTS` in `_data/contactOptions.js`.
+Data the site uses (its images, the form's fixed choices, its name, address, phone and URL) lives in `_data/`. The shop's artists come only from the CMS's staff profiles: Our Artists, the navbar's dropdown and the contact form's artist choices all follow them, plus the form's `UNPUBLISHED_ARTISTS` (Brian, Xan), who take bookings before their profile is published.
 
 **Theme colours are variables:**
-Every colour in the site's CSS is a variable in `globals.css` (`--background`, `--foreground`, `--gold`, `--goldenrod`, `--button`, `--button-text`, `--border`, `--gradient-end`, `--modal-backdrop`, and `--box-background`, `--box-text`, `--box-border` and `--field-scheme` for the form fields and the modal's box), with the dark theme's overrides under `:root[data-theme="dark"]`. A new colour is added there, not written literally in a module.
+Every colour in the site's CSS is a variable in `globals.css` (`--background`, `--foreground`, `--gold`, `--goldenrod`, `--button`, `--button-text`, `--border`, `--gradient-end`, `--modal-backdrop`, `--viewer-backdrop` (behind the portfolio's enlarged photo), `--viewer-button` (the viewer's close button and arrows), `--name-band` (behind an artist's name on Our Artists), `--shadow` (the navbar's and the accessibility menu's drop shadow), and `--box-background`, `--box-text`, `--box-border` and `--field-scheme` for the form fields and the modal's box), with the dark theme's overrides under `:root[data-theme="dark"]`. A new colour is added there, not written literally in a module. Shared non-colour values live there too: `--page-spacing` (the pages' top and bottom space), `--menu-slide-time` and `--hover-lift` (the thumbnails' and cards' lift and tilt).
 
 **Every page has metadata:**
-The layout's metadata (from `_data/site.js`) covers the one page. A new page exports its own title and description.
+The layout's metadata (from `_data/site.js`) covers the home page. Every other page exports its own title and description (`/artists` does, and each artist's page through `generateMetadata`).
 
 **Saving notes:**
 When Rich asks to save or remember something, write it into the most fitting project md file (`CLAUDE.md`, `docs/site.md` or `README.md`), not only into private memory, so it survives a context clear. In plan mode, where only the plan file can be edited, put the doc edit in the plan.
@@ -179,7 +197,7 @@ Keep all code readable and explicit. Comments explain the logic in more abstract
 
 ## Out of Scope (do not build)
 
-- CMS content (posts, galleries, a `getX()`), until the abilities issue gives its placement; moving the contact form to the CMS, until the client agrees.
+- The artists' portfolios on their pages, until they're uploaded; posts and galleries, until they're set up in the portal and placed; moving the contact form to the CMS, until the client agrees.
 - Login, user accounts, a database, or storing any visitor data.
 - New pages or content, unless Rich asks.
 
@@ -224,12 +242,14 @@ Vitest, node environment (a component test opts into jsdom with `// @vitest-envi
 The boundaries, where a mistake breaks the site silently or leaks a secret:
 
 - **`cmsFetch()`:** returns empty when `HEADLESS_CMS_API_URL` is unset, without calling fetch; sends `GET {url}{path}` with `Authorization: Bearer <key>`; passes `next: { tags: ["cms", tag], revalidate: 3600 }`; returns the unwrapped data; returns the `notFound` value on a `404` when one is given, and throws on a `404` when none is; throws on a non-2xx response (`401`, `429`, `500`).
-- **Each `getX()`** (none yet): one test of its wiring: the path, its tag and its empty value.
+- **Each `getX()`** (`getStaffProfiles()`, `getStaffProfile()`): one test of its wiring: the path, its tag and its empty value (and its `notFound` value for one profile).
 - **The revalidate route:** `401` with the documented body for a missing header, a wrong secret, and an unset `HEADLESS_CMS_WEBHOOK_SECRET`; `200` and the cms tag expired for the right secret. For the unset-secret case, send a full `Bearer <secret>`, not `"Bearer "` with nothing after it: header values are trimmed, so it arrives as `"Bearer"` and fails on length alone, and the test would pass even with the guard deleted.
 - **`validateContactMessage()`:** each of the six fields missing (blank or whitespace), a bad email, a phone that isn't 10 digits, and a valid message with no errors.
 - **The accessibility settings:** the defaults when nothing is saved; saved settings come back; subscribers hear a save; an invalid or non-JSON entry gives the defaults; blocked storage keeps them for the visit.
 - **`formatPhone()`:** the `773 697 9793` format, other characters dropped, at most 10 digits.
-- **The contact form:** an empty form shows its errors and sends nothing; the phone formats as typed; a send failure shows the failure message; a success sends with the three EmailJS ids and opens the success modal.
+- **The contact form:** an empty form shows its errors and sends nothing; the artist choices are No Preference, the artists it is given, then the unpublished ones, each once; the phone formats as typed; a send failure shows the failure message; a success sends with the three EmailJS ids and opens the success modal.
+- **The artist dropdown:** starts closed; the arrow opens it with a link to each artist's page; Escape closes it and returns the focus to the arrow; a click outside closes it; choosing an artist closes it and the hamburger; with no artists there is no arrow. Its hover opening is CSS, checked by hand.
+- **The portfolio:** a thumbnail opens the viewer on its photo; next and previous wrap around; the arrow keys step through; Close shuts the viewer. jsdom has no `showModal()` or `close()` on `<dialog>`, so the test fills them in (they set and clear `open`).
 - **A bug that was fixed:** write the failing test first, then fix the code, so it can't come back.
 
 Don't write a test for: static markup, styling, metadata, a constant, or Next.js behaviour itself. Rendering is checked by hand (see Manual testing).
@@ -269,7 +289,16 @@ When Rich says to commit, first update Progress below to describe the state afte
 
 - **Scaffold standards (issue #18):** the repo now follows `frontend_scaffold`'s layout, tooling and Code Style, without its CMS pieces. Next 16.4.6, React 19.3.1. Prettier, ESLint 10, Vitest and CI (lint, Prettier check, tests, build) added. The page is a Server Component with a `ContactButton` island. The contact form was rebuilt to the template's shape on EmailJS (real labels, `validateContactMessage`, `formatPhone` in place of `cleave.js`, `FormModal` with a CSS fade in place of `framer-motion`), with tests. The accessibility menu was added and styled to match the site: the default look ignores the system preference, the Dark theme is a plainer dark look, the text is in `em` so every font size step scales it, and the settings are remembered in the visitor's browser. In the Dark theme the form fields and the modal go dark. The social icons are self-hosted in `public/icons/` (they were hotlinked from Wikimedia), `remotePatterns` allows only the `legacy_tattoo` folder, the footer year is the build year, and the footer credit links to 3D Web Dev. `react-scroll-motion`, `cleave.js` and `framer-motion` were removed. Dependabot PR #17's security bumps are kept, and `npm audit` is clean.
 - **CMS onboarding (issue #20):** the repo is in `client-kit`, and `docs/cms/` arrives by sync PR (`autoMerge` is off in `client-kit` until Rich turns it on). Added `cmsFetch()` (`server-only`), the revalidate route, the CMS image patterns for media folder `legacytattoochicago` (uploads and gallery crops, `3dwd` and `3dwd-dev`), their tests, `.env.example`, `.prettierignore` and `client-kit`'s CI (`cms` and `check`). Checked against production: the API key is accepted (`/api/public/posts` → `200`, empty), and the route answers the right secret with `200` and a wrong one with `401`. No CMS content renders yet, and the contact form stays on EmailJS.
-- **Next:** Rich's post-merge steps on #20 (branch protection, auto-merge, Vercel's Ignored Build Step, the production `401` check, uptime). Then the abilities issue: posts and galleries, once they're set up in the portal and Rich gives their placement. Moving the contact form from EmailJS to the CMS waits for the client's OK.
+- **#20's post-merge steps** are done (branch protection, auto-merge, Vercel's Ignored Build Step, the production `401` check). The sync auto-merge works: sync PR #23 merged itself and its branch was deleted. Only uptime monitoring remains from #20.
+- **Navbar and Our Artists (issue #24):** a fixed navbar on every page (Home, Our Artists, Contact → `/#contactform`, and the accessibility button, moved from the right edge), with Home on the left and the other links on the right, gold on hover, and a hamburger (three bars that morph into an X, no motion with reduced motion) for Our Artists and Contact at 667px and below. On `/`, Home slides back to the top and Contact slides down to the form like the Contact Us button (`_lib/scrollToContactForm.js`); from `/artists` they open `/` at its top or at `#contactform`. `/artists` lists the Staff Profiles from the CMS (`getStaffProfiles()`, + its test) in the site owner's order: name, and the portrait photo when there is one. It builds as ○. The page wrapper (the gradient and the fade-in) and the footer moved from `page.js` into the layout. The navbar's links take Remove Font Style but not Font Size, so the bar stays the same size; the accessibility panel keeps its own fonts and size. The Contact Us button stays. The artists show as cards (see below); the first row's photos load eagerly (the page's LCP), the rest lazily. Each name links to the artist's page, `/artists/<slug>` (`getStaffProfile()`, + its test): the name, and the photo, bio (line breaks kept), email (a mailto link with the CMS's `emailText`) and links (new tab) when the profile has them. Each artist's page builds as ● from `generateStaticParams` and has its own title (`generateMetadata`); a draft or unknown slug shows the site's 404 page (`not-found.js`, which also covers any wrong address). Headings on both pages match the home page's tagline (`1.875em`) and their text its copy (`1.25em`). Brian and Xan are drafts in the CMS until their profiles are filled in.
+- **Portfolios, styling and the artist dropdown (issue #24, continued):**
+  - **Each artist's page:** the photo on the left, the name, bio (split into paragraphs at blank lines) and the email and link buttons (goldenrod pills, pinned level with the photo's bottom) on the right. Then the portfolio: five square thumbnails per row, as wide as the profile, with a gold border, lift and tilt on hover. A thumbnail opens the viewer (`PortfolioViewer`): a full-screen dialog over a blurred backdrop, the photo in a fixed 4:5 frame, a purple close button and arrows with gold icons (they wrap, and the arrow keys step), the page's scroll locked. At 667px and below the order is name, photo, bio, buttons, portfolio, and the portfolio is the full photos in a column that slide up and fade in on scroll (`RevealOnScroll`).
+  - **Our Artists:** an SEO intro and meta description, three cards per line (one at 667px and below). With a mouse each name slides in from the left over the photo in a blurred band as the border fades in; on touch screens the name sits above the photo, bigger, and the cards slide up on scroll. At 667px and below the name and photo match an artist's page: the heading's display font, `1em` above a full-width photo.
+  - **The navbar:** Our Artists has a dropdown of every artist (on hover with a mouse, or by its arrow; a submenu with lines between names in the hamburger), from `getStaffProfiles()` through the layout. The dropdown, the hamburger and the accessibility panel all slide (`slide.module.css`) and close on Escape or a click outside (`useDismiss`).
+  - **Hover** effects apply only to mouse devices, site-wide. Every page has `--page-spacing` above and below its content.
+  - **Audit:** shared page styles in `layout.module.css`, one goldenrod pill (`button.module.css`), `--hover-lift`, the address and phone in `_data/site.js`, redundant reset declarations removed. The console's "artist_module css preloaded but not used" warning is fixed (the 404 page no longer imports a page stylesheet).
+  - **The contact form's artists** come from the CMS's staff profiles, plus `UNPUBLISHED_ARTISTS` (Brian, Xan) until their profiles are published.
+- **Next:** Rich sends the backend the message about the portfolio crops timing out on first request (Next's image optimizer gives up after 7s on Cloudinary's multi-MB PNG crops; the fix is eager crops and smaller files). `feat/navbar-artists` is pushed (no PR yet) and its Vercel preview has gone to the client for approval; nothing merges until the client approves, then Rich says to open the PR. The three `HEADLESS_CMS_*` variables are set in Vercel for Production and Preview (added 2026-12-12; without them a build renders no CMS content, since `cmsFetch()` returns empty). Previews sit behind Vercel's login: share one through the Vercel toolbar's Share link. When Brian's or Xan's profile is published, remove them from `UNPUBLISHED_ARTISTS`. Posts and galleries wait for the portal. Moving the contact form from EmailJS to the CMS waits for the client's OK.
 
 ## Plan Authoring
 

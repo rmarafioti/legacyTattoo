@@ -1,0 +1,53 @@
+/* The footer on every page (Footer.jsx). Text is sized in em, so the accessibility font size
+   scales it. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--goldenrod);
+  padding-top: 4rem;
+  width: 90vw;
+  border-top: 1px solid var(--border);
+}
+
+.footerName {
+  font-size: 1.375em;
+  margin-bottom: 0.5rem;
+}
+.footerAddress {
+  font-size: 1.125em;
+  margin-bottom: 0.5rem;
+}
+.footerPhone {
+  color: var(--goldenrod);
+  font-size: 1.125em;
+  margin-bottom: 2rem;
+}
+.footerCopyright {
+  margin-bottom: 2rem;
+}
+/* The site credit's link: the footer's colour, underlined as the page's phone link is. */
+.footerCredit {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1200px) {
+  .footer {
+    border-top: none;
+  }
+  .footerPhone {
+    margin-bottom: 4rem;
+  }
+  .footerBreak {
+    width: 100%;
+    border: 0.5px solid var(--border);
+  }
+  /* The copyright sits 2rem below the footer's line and the page's own 2rem (32px) padding
+     above the bottom of the page, the same space on both sides. */
+  .footerCopyright {
+    padding-top: 2rem;
+    margin-bottom: 0;
+  }
+}
