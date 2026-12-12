@@ -1,6 +1,6 @@
 /* One artist's page (artists/[slug]/page.js): the photo on the left, their name, bio, and email
    and links as a row of buttons on the right (at 667px and below, one column: name, photo,
-   bio, buttons), then the portfolio. The page column and heading are layout.module.css's. Text
+   bio, buttons, the photo full width), then the portfolio. The page column and heading are layout.module.css's. Text
    is sized in em, so the accessibility font size scales it. */
 
 /* The profile and the portfolio: as wide as the profile (centred by .main), capped at the
@@ -80,7 +80,7 @@
   }
 
   /* One column, in the order name, photo, bio, buttons (the portfolio follows .profile). Every
-     item spans the full width, the photo centred. */
+     item spans the full width. */
   .profile {
     flex-direction: column;
     gap: 1em;
@@ -98,8 +98,10 @@
     margin-bottom: 0;
   }
 
+  /* The full width, the same size as a card's photo on Our Artists (artists.module.css). */
   .photo {
-    align-self: center;
+    align-self: stretch;
+    width: 100%;
   }
 
   /* The column's gap is the room above the bio. */

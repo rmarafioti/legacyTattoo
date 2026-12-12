@@ -165,13 +165,22 @@
   }
 }
 
-/* Phones: one card per line, the name at the page heading's size. */
+/* Phones: one card per line, the name styled and spaced as on an artist's page heading
+   (layout.module.css → .pageHeading). */
 @media (max-width: 667px) {
   .artist {
     flex-basis: 100%;
   }
 
   .name {
+    font-family: var(--display-font);
     font-size: 1.875em;
+  }
+
+  /* The room between the name and the photo, as on an artist's page (artist.module.css →
+     .profile's gap). A name laid over the photo with a mouse is out of the flow, so it ignores
+     the gap. */
+  .photoFrame {
+    gap: 1em;
   }
 }
