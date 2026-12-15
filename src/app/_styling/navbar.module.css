@@ -247,9 +247,11 @@
 }
 
 /* Wider screens: the hamburger's panel steps aside (no box, never hidden) and the links sit in
-   the bar; the menu isn't clipped, so the artist dropdown can hang below it. */
+   the bar; the menu isn't clipped, so the artist dropdown can hang below it. Both are written
+   inside .links so they outrank slide.module.css's closed state, whichever stylesheet the build
+   loads last. */
 @media (min-width: 668px) {
-  .menuPanel {
+  .links .menuPanel {
     display: contents;
     visibility: visible;
   }
