@@ -1,6 +1,6 @@
-/* An artist's portfolio (Portfolio.jsx, PortfolioViewer.jsx): structure and the functional size
-   caps only, styling to come. Above 667px the thumbnails and the viewer; at 667px and below the
-   full photos in a column. */
+/* An artist's portfolio (Portfolio.jsx, PortfolioViewer.jsx). Above 667px the thumbnails (a gold
+   border and a set-back photo on hover or focus) and the viewer; at 667px and below the full
+   photos in a column. */
 
 /* Room between the profile above and the portfolio. width: 0 with min-width: 100% makes the
    portfolio exactly as wide as the profile above it (artist.module.css → .content) without
@@ -27,48 +27,58 @@
 }
 
 /* The button fills its fifth. Its border is always there, transparent until hover or focus,
-   and inside the width (border-box), so showing it never resizes the thumbnail. The lift is a
-   transform, which moves only the thumbnail itself, never its neighbours. */
+   and inside the width (border-box), so showing it never resizes the thumbnail. On hover or focus
+   the photo sets back inside it, on the page's black, as on the Our Artists cards but not
+   darkened. */
 .thumbnailButton {
   display: flex;
   width: 100%;
+  overflow: hidden;
   border: 2px solid transparent;
-  background: none;
+  background: var(--background);
   cursor: pointer;
-  transition:
-    border-color 0.2s,
-    transform 0.2s;
+  transition: border-color 0.2s;
 }
 
-/* Keyboard focus shows the same gold border as a hover. */
+/* Functional: fills its button, so a full-size crop never fills the page. It sets back (without
+   darkening) on hover or focus (below). */
+.thumbnail {
+  width: 100%;
+  height: auto;
+  transition: transform var(--set-back-time) ease-out;
+}
+
+/* Keyboard focus shows the same gold border and set-back photo as a hover. */
 .thumbnailButton:focus-visible {
   border-color: var(--gold);
   outline: none;
+}
+
+.thumbnailButton:focus-visible .thumbnail {
+  transform: var(--set-back);
 }
 
 /* Hover only on non-touch devices, as for the site's buttons. */
 @media (hover: hover) and (pointer: fine) {
   .thumbnailButton:hover {
     border-color: var(--gold);
-    transform: var(--hover-lift);
+  }
+
+  .thumbnailButton:hover .thumbnail {
+    transform: var(--set-back);
   }
 }
 
-/* No lift or tilt for visitors who ask for less motion; the border still shows. */
+/* Visitors who ask for less motion: no scaling; the border still fades in. */
 @media (prefers-reduced-motion: reduce) {
-  .thumbnailButton {
-    transition: border-color 0.2s;
+  .thumbnail {
+    transition: none;
   }
 
-  .thumbnailButton:hover {
+  .thumbnailButton:hover .thumbnail,
+  .thumbnailButton:focus-visible .thumbnail {
     transform: none;
   }
-}
-
-/* Functional: fills its button, so a full-size crop never fills the page. */
-.thumbnail {
-  width: 100%;
-  height: auto;
 }
 
 /* The phone layout: hidden above 667px. */
@@ -132,7 +142,7 @@
 }
 
 /* The close button and the arrows: the accessibility menu's X (access_menu.module.css →
-   .iconButton, .closeButton) in shape: a purple circle with a gold icon, no hover. In rem, so
+   .iconButton, .closeButton) in shape: an aubergine circle with a gold icon, no hover. In rem, so
    it stays one size at every font size step as the menu's does. All the same width, so the
    close button, in the next arrow's column, stays outside the frame. */
 .viewerClose,

@@ -2,7 +2,7 @@
 // accessibility settings and the navbar (AppWrapper, given the artists from the CMS for its Our
 // Artists dropdown), the page's background (with the fade-in) and the footer around the page
 // content, and the site-wide metadata. The favicon is src/app/favicon.ico.
-import { Assistant, Cactus_Classical_Serif } from "next/font/google";
+import { Playfair_Display, Source_Sans_3 } from "next/font/google";
 
 import AppWrapper from "@/app/_components/AppWrapper";
 import Footer from "@/app/_components/Footer";
@@ -12,17 +12,15 @@ import { getStaffProfiles } from "@/app/_lib/getStaffProfiles";
 import "./globals.css";
 import styles from "@/app/_styling/layout.module.css";
 
-// The body font.
-const assistant = Assistant({
+// The body font, Source Sans 3: a variable font, so every weight the CSS uses is real.
+const sourceSans = Source_Sans_3({
   variable: "--main-font",
-  weight: ["400", "600", "700"],
   subsets: ["latin"],
 });
 
-// The display font: the address, phone, tagline and headings.
-const cactus = Cactus_Classical_Serif({
+// The display font, Playfair Display (variable too): the address, phone, tagline and headings.
+const playfair = Playfair_Display({
   variable: "--display-font",
-  weight: ["400"],
   subsets: ["latin"],
 });
 
@@ -39,7 +37,7 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en">
-      <body className={`${assistant.variable} ${cactus.variable}`}>
+      <body className={`${sourceSans.variable} ${playfair.variable}`}>
         <AppWrapper artists={artists}>
           <div className={`${styles.page} fade-in`}>
             {children}

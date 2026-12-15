@@ -1,7 +1,7 @@
-/* The wrapper around every page (layout.js): the page's black → purple gradient, with room at the
-   top for the fixed navbar. Also the column, heading and link shared by every page but the home
-   page (Our Artists, each artist's page, the 404 page): here, because every page already loads
-   this file, so no page preloads a stylesheet it doesn't use. */
+/* The wrapper around every page (layout.js): the page's black → aubergine gradient, with room at
+   the top for the fixed navbar. Also the column, heading and link shared by every page but the
+   home page (Our Artists, each artist's page, the 404 page): here, because every page already
+   loads this file, so no page preloads a stylesheet it doesn't use. */
 .page {
   display: flex;
   flex-direction: column;
@@ -29,9 +29,9 @@
 
 /* A page's heading: the home page's tagline size (landing_page.module.css → .tagLine). */
 .pageHeading {
-  font-family: var(--display-font);
+  composes: heading from "./heading.module.css";
   font-size: 1.875em;
-  font-weight: normal;
+  margin-bottom: var(--heading-gap);
 }
 
 /* A text link in the page's colour, underlined as the footer's credit is, at the home page's
@@ -43,9 +43,11 @@
   text-underline-offset: 4px;
 }
 
+/* Up to 1200px wide: 32px above and below, and 5% of the screen on each side, the same margin as
+   the home page's 90vw blocks (landing_page.module.css), so every page's text has one edge. */
 @media (max-width: 1200px) {
   .page {
-    padding: 32px;
+    padding: 32px 5vw;
     padding-top: calc(var(--navbar-height) + 32px);
   }
 }

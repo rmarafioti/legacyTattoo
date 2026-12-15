@@ -2,24 +2,23 @@
    chosen in the accessibility menu), the accessibility font settings and the fade-in. */
 :root {
   --background: black;
-  --foreground: #ffffff;
+  --foreground: #e8dfcd;
   --gold: gold;
-  /* Secondary gold text (the footer, the intro copy on narrow screens). */
-  --goldenrod: goldenrod;
   --button: goldenrod;
   --button-text: black;
   --border: rgb(119, 90, 15);
   /* The end of the page's background gradient and the success modal's backdrop. */
-  --gradient-end: rgb(65, 0, 65);
-  --modal-backdrop: rgba(65, 0, 65, 0.8);
+  --gradient-end: #3b0a2f;
+  --modal-backdrop: rgba(59, 10, 47, 0.8);
   /* Behind the portfolio's enlarged photo: near-black, blurred, the same in both themes. */
   --viewer-backdrop: rgba(0, 0, 0, 0.6);
-  /* The viewer's close button and arrows: true purple, the icon gold on it (6.7:1 contrast).
+  /* The viewer's close button and arrows: aubergine, the icon gold on it (7.3:1 contrast).
      The same in both themes. */
-  --viewer-button: #800080;
-  /* The band behind an artist's name over their photo on Our Artists: dark enough that white
-     text meets contrast even on a white photo (5.7:1). The same in both themes. */
-  --name-band: rgba(0, 0, 0, 0.6);
+  --viewer-button: #702060;
+  /* The soft shadow behind an artist's name over their darkened photo on Our Artists. Gold on a
+     white photo darkened to 40% is about 4.1:1, enough for the name's large semi-bold text. The
+     same in both themes. */
+  --name-shadow: rgba(0, 0, 0, 0.6);
   /* The form fields and the success modal's box: white with black text, no edge. */
   --box-background: #ffffff;
   --box-text: black;
@@ -35,22 +34,25 @@
   /* The room above and below the content of every page but the home page (Our Artists, each
      artist's page, the 404 page), between it and the navbar and the footer. */
   --page-spacing: 4rem;
+  /* The room between a heading and the text below it, the same on every page (the home page's
+     tagline, Hours and Contact Us, every page's heading). */
+  --heading-gap: 1rem;
   /* How long a menu takes to slide open or shut (slide.module.css). */
   --menu-slide-time: 0.3s;
-  /* The lift and tilt of a photo you can click, on hover (the portfolio's thumbnails, the cards
-     on Our Artists). */
-  --hover-lift: translateY(-4px) rotate(2deg);
+  /* A clickable photo on hover or focus: it sets back a little inside its frame (the Our Artists
+     cards, the portfolio thumbnails), over this long. */
+  --set-back: scale(0.94);
+  --set-back-time: 0.4s;
 }
 
 /* Dark theme: chosen in the accessibility menu (data-theme on <html>, set by AppWrapper). The
    site's own look is the default whatever the system preference. */
 :root[data-theme="dark"] {
-  --goldenrod: gold;
-  --gradient-end: #1a001a;
-  --modal-backdrop: rgba(26, 0, 26, 0.8);
-  /* A black-purple a step lighter than the page, so the boxes lift off it. */
-  --box-background: #2a0a2a;
-  --box-text: #ffffff;
+  --gradient-end: #180412;
+  --modal-backdrop: rgba(24, 4, 18, 0.8);
+  /* A black-aubergine a step lighter than the page, so the boxes lift off it. */
+  --box-background: #2a0b21;
+  --box-text: var(--foreground);
   --box-border: var(--border);
   --field-scheme: dark;
 }

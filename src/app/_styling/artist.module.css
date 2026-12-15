@@ -38,11 +38,11 @@
   object-fit: cover;
 }
 
-/* A step smaller than the home page's copy, with room below the name. */
+/* A step smaller than the home page's copy. The name's margin (layout.module.css → .pageHeading)
+   is the room above it. */
 .bio {
   font-size: 1.125em;
   max-width: 600px;
-  margin-top: 1em;
 }
 
 /* One section of the bio (the bio split at its blank lines). Functional: its own line breaks
@@ -102,11 +102,6 @@
   .photo {
     align-self: stretch;
     width: 100%;
-  }
-
-  /* The column's gap is the room above the bio. */
-  .bio {
-    margin-top: 0;
   }
 
   /* The buttons share the full width, 1.5rem apart. */

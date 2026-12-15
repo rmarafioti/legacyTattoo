@@ -46,7 +46,7 @@ export default async function Artists() {
                 {profile.photo && (
                   <div className={styles.photoFrame}>
                     <h2 className={`${styles.name} ${styles.nameReveal}`}>
-                      <span className={styles.nameText}>{profile.name}</span>
+                      {profile.name}
                     </h2>
                     <Image
                       src={profile.photo.src}

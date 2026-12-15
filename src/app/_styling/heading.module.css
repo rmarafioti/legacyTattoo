@@ -1,0 +1,11 @@
+/* The site's heading text, shared through composes: the display font (Playfair Display),
+   semi-bold, in gold. Each heading keeps its own size and spacing: the home page's tagline
+   (landing_page.module.css; its address and phone compose it too, in the copy colour), the
+   contact form's heading (contact_form.module.css), every page's heading (layout.module.css →
+   .pageHeading), the artists' names on Our Artists (artists.module.css), the footer's shop name
+   (footer.module.css) and the navbar's Legacy Tattoo mark (navbar.module.css → .homeMark). */
+.heading {
+  font-family: var(--display-font);
+  font-weight: 600;
+  color: var(--gold);
+}

@@ -15,6 +15,7 @@ import {
   PREFERRED_DAYS,
   UNPUBLISHED_ARTISTS,
 } from "@/app/_data/contactOptions";
+import { CONTACT_FORM_ID } from "@/app/_data/site";
 import { useModal } from "@/app/_hooks/useModal";
 import { formatPhone } from "@/app/_lib/formatPhone";
 import {
@@ -103,7 +104,7 @@ export default function ContactForm({ artists }) {
   }
 
   return (
-    <div className={styles.contactSection} id="contactform">
+    <div className={styles.contactSection} id={CONTACT_FORM_ID}>
       <h3 className={styles.contactUs}>Contact Us</h3>
       <p className={styles.contactUsSub}>
         Request an appointment with one of our artists.

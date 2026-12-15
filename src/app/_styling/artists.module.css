@@ -1,21 +1,21 @@
 /* The Our Artists page (artists/page.js): the intro, then the artists as cards, three per line
-   (one on phones), each photo the same size, the name revealed over it on hover. Text is sized in em, so the accessibility font size scales it. */
+   (one on phones), each photo the same size; with a mouse, the photo sets back on hover and the
+   name appears over it. Text is sized in em, so the accessibility font size scales it. */
 
-/* The heading (layout.module.css → .pageHeading), centred with the home page tagline's room
-   below (landing_page.module.css → .tagLine). */
+/* The heading (layout.module.css → .pageHeading, which gives the room below it): as wide as the
+   intro and the cards, so its text starts at their left edge. */
 .heading {
-  text-align: center;
-  padding: 0 0 2rem;
+  width: 900px;
+  max-width: 100%;
 }
 
 /* The intro: the home page's copy (landing_page.module.css → .copy) in size, line spacing,
-   justification and the room above and below. No side padding, so its edges line up with the
-   cards' at every width. */
+   left alignment and the room below. No room above (the heading's gap is the space) and no side
+   padding, so its edges line up with the cards' at every width. */
 .intro {
-  text-align: justify;
   font-size: 1.25em;
   line-height: 2;
-  padding: 1rem 0;
+  padding: 0 0 1rem;
   width: 900px;
   max-width: 100%;
 }
@@ -36,49 +36,49 @@
   flex: 0 0 calc((100% - 4rem) / 3);
 }
 
-/* The card is one link: the name above the photo, in the page's colour. */
+/* The card is one link: the name (a gold heading) above the photo. */
 .card {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   width: 100%;
   color: inherit;
 }
 
 /* The home page's copy size (landing_page.module.css → .copy). */
 .name {
+  composes: heading from "./heading.module.css";
   font-size: 1.25em;
-  font-weight: normal;
 }
 
 /* The photo and the name. On touch screens the name sits above the photo; with a mouse it is
-   laid over the photo's middle (below). The lift and tilt move the frame, so the name and the
-   border move with the photo; a transform never moves the other cards. */
+   laid over the photo (below). */
 .photoFrame {
   --photo-border: 2px;
-  /* The lift and tilt and the border share one timing; the name slides in more slowly, with
-     the same easing. */
+  /* How long the gold border takes to fade in. */
   --reveal-time: 0.3s;
-  --slide-time: 0.6s;
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  transition: transform var(--reveal-time) ease-out;
 }
 
 /* Every photo fills its card's width in the site's portrait (4:5) frame, so all are the same
-   size. Functional: a large photo never overflows its container. */
+   size. Functional: a large photo never overflows its container. With a mouse it sets back and
+   darkens on hover (below). */
 .photo {
   width: 100%;
   max-width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  transition:
+    transform var(--set-back-time) ease-out,
+    filter var(--set-back-time) ease-out;
 }
 
-/* The gold border, laid over the photo's edge so it never resizes it, and above the name's
-   band. Hidden until the card is hovered or focused, then faded in. */
+/* The gold border, laid over the photo's edge so it never resizes it, and above the name.
+   Hidden until the card is hovered or focused, then faded in. */
 .photoFrame::after {
   content: "";
   position: absolute;
@@ -95,65 +95,68 @@
   opacity: 1;
 }
 
-/* Hover only on non-touch devices, as for the site's buttons. With a mouse, the name is a band
-   across the photo's middle, hidden until the card is hovered or focused, then sliding in from
-   the left: darkened (for contrast on any photo) and blurred (to quiet the photo behind it). */
+/* Hover only on non-touch devices, as for the site's buttons. With a mouse, hovering or focusing
+   a card sets its photo back (a little smaller inside its frame, on black) and darkens it, and the
+   name fades in over it, large, growing into place. */
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .photoFrame {
-    transform: var(--hover-lift);
+  /* The set-back photo stays inside the frame, with the page's black around it. */
+  .photoFrame {
+    overflow: hidden;
+    background: var(--background);
   }
 
   .card:hover .photoFrame::after {
     opacity: 1;
   }
 
-  .nameReveal {
-    position: absolute;
-    top: 50%;
-    /* Inside the photo's border, so the gold border shows over the band's ends. */
-    left: var(--photo-border);
-    right: var(--photo-border);
-    padding: 0.75em 0;
-    text-align: center;
-    background: var(--name-band);
-    backdrop-filter: blur(6px);
-    transform: translateY(-50%);
-    /* The band itself never moves, so its blur never lags behind: it is uncovered from the
-       left by a clip, while the name inside moves with the clip's edge. Together they read as
-       one band sliding in. */
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path var(--slide-time) ease-out;
+  .card:hover .photo,
+  .card:focus-visible .photo {
+    transform: var(--set-back);
+    filter: brightness(0.4);
   }
 
-  /* As wide as the band, starting one band-width to the left, so its right edge travels with
-     the clip's edge. */
-  .nameText {
-    display: block;
-    transform: translateX(-100%);
-    transition: transform var(--slide-time) ease-out;
+  /* The name over the whole photo, centred. A long name wraps onto more lines, centred, and a
+     single long word breaks rather than overflow. Its soft shadow lifts it off the photo. */
+  .nameReveal {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5em;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: 2.4em;
+    line-height: 1.1;
+    text-shadow: 0 2px 12px var(--name-shadow);
+    opacity: 0;
+    transform: scale(0.92);
+    transition:
+      opacity var(--set-back-time) ease-out,
+      transform var(--set-back-time) ease-out;
+    pointer-events: none;
   }
 
   .card:hover .nameReveal,
   .card:focus-visible .nameReveal {
-    clip-path: inset(0 0 0 0);
-  }
-
-  .card:hover .nameText,
-  .card:focus-visible .nameText {
-    transform: translateX(0);
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-/* Visitors who ask for less motion: no lift, tilt or slide. The border fades in and the name
-   appears at once. */
+/* Visitors who ask for less motion: no scaling. The photo darkens and the name appears at once;
+   the gold border still fades in. */
 @media (prefers-reduced-motion: reduce) {
-  .photoFrame,
-  .nameReveal,
-  .nameText {
+  .photo,
+  .nameReveal {
     transition: none;
   }
 
-  .card:hover .photoFrame {
+  .card:hover .photo,
+  .card:focus-visible .photo,
+  .card:hover .nameReveal,
+  .card:focus-visible .nameReveal {
     transform: none;
   }
 }
@@ -173,7 +176,6 @@
   }
 
   .name {
-    font-family: var(--display-font);
     font-size: 1.875em;
   }
 

@@ -10,17 +10,16 @@
 }
 
 .contactUs {
-  font-family: var(--display-font);
+  composes: heading from "./heading.module.css";
+  text-align: left;
   font-size: 2em;
-  font-weight: 500;
   width: 480px;
-  padding-bottom: 2rem;
+  padding-bottom: var(--heading-gap);
 }
 
 .contactUsSub {
-  color: var(--gold);
   font-size: 1.25em;
-  text-align: center;
+  text-align: left;
   padding-bottom: 4rem;
 }
 

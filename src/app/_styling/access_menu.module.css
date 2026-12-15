@@ -1,9 +1,10 @@
 /* The accessibility menu and its open button (AccessMenu.jsx), styled to match the site: the
-   page's deep purple (--gradient-end, darker in the Dark theme) with its gold-brown borders, the
-   display font for its heading, gold labels, and goldenrod pill buttons like the contact form's
-   Send. The button sits in the navbar, and the panel slides in to the left from past the right
-   edge, under the bar (slide.module.css → .slideLeft), at a fixed size: the font size setting scales
-   the page, not the navbar or the menu. */
+   page's deep aubergine (--gradient-end, darker in the Dark theme) with its gold-brown borders,
+   the copy font throughout, gold labels, and goldenrod pill buttons like the contact form's Send.
+   The button sits in the navbar, its icon parchment like the links and gold on hover or while the
+   menu is open. The panel slides in to the left from past the right edge, under the bar
+   (slide.module.css → .slideLeft), at a fixed size: the font size setting scales the page, not
+   the navbar or the menu. */
 /* The button and the panel together (useDismiss's inside), with no box of its own. */
 .accessControl {
   display: contents;
@@ -18,7 +19,27 @@
   /* A square with the padding inside it (border-box). */
   width: 45.5px;
   height: 45.5px;
+  color: var(--foreground);
+  transition: color 0.2s;
+}
+
+/* Gold while the menu is open, as on hover (below). */
+.accessIcon[aria-expanded="true"] {
   color: var(--gold);
+}
+
+/* Hover only on non-touch devices, as for the rest of the site. */
+@media (hover: hover) and (pointer: fine) {
+  .accessIcon:hover {
+    color: var(--gold);
+  }
+}
+
+/* No colour fade for visitors who ask their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .accessIcon {
+    transition: none;
+  }
 }
 
 /* The icon fills the button inside its padding. */
@@ -47,7 +68,6 @@
 }
 
 .menuHeader {
-  font-family: var(--display-font);
   font-size: 1.25em;
   padding: 1rem 1rem 1rem 0rem;
 }

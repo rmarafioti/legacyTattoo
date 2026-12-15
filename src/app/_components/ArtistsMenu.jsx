@@ -15,7 +15,13 @@ import styles from "@/app/_styling/navbar.module.css";
 import slide from "@/app/_styling/slide.module.css";
 
 // currentPage(href): the navbar's aria-current value for a link ("page" on the page it opens).
-export default function ArtistsMenu({ artists, currentPage, onNavigate }) {
+// isInArtists: true on /artists and every artist's page, so Our Artists is marked current there too.
+export default function ArtistsMenu({
+  artists,
+  currentPage,
+  isInArtists,
+  onNavigate,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const itemRef = useRef(null);
   const buttonRef = useRef(null);
@@ -28,6 +34,9 @@ export default function ArtistsMenu({ artists, currentPage, onNavigate }) {
   useDismiss(itemRef, isOpen, close);
 
   const hasArtists = artists.length > 0;
+  // "page" on /artists itself; on an artist's page, "true": the current section.
+  const artistsCurrent =
+    currentPage("/artists") ?? (isInArtists ? "true" : undefined);
 
   // Choosing a link closes the list, and the hamburger menu with it.
   function handleNavigate() {
@@ -40,7 +49,7 @@ export default function ArtistsMenu({ artists, currentPage, onNavigate }) {
       <Link
         href="/artists"
         className={styles.link}
-        aria-current={currentPage("/artists")}
+        aria-current={artistsCurrent}
         onClick={handleNavigate}
       >
         Our Artists

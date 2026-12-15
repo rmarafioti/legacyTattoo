@@ -1,8 +1,9 @@
-// The navbar on every page, fixed at the top: Home, Our Artists (with a dropdown of every artist,
-// ArtistsMenu.jsx), Contact (the contact form on the home page) and the accessibility menu. On narrow screens Home and the accessibility button stay
-// in the bar, and Our Artists and Contact move into a hamburger menu. The links take Remove Font
-// Style from AppWrapper, but not Font Size: the bar stays the same size at every step. On the home
-// page, Home slides back to the top and Contact slides down to the form; from another page they
+// The navbar on every page, fixed at the top: the Legacy Tattoo mark (the home link), Our Artists
+// (with a dropdown of every artist, ArtistsMenu.jsx), Contact (the contact form on the home page)
+// and the accessibility menu. On narrow screens the mark and the accessibility button stay in the
+// bar, and Our Artists and Contact move into a hamburger menu. The links take Remove Font Style
+// from AppWrapper, but not Font Size: the bar stays the same size at every step. On the home page,
+// the mark slides back to the top and Contact slides down to the form; from another page they
 // open the home page at its top or at the form.
 "use client";
 
@@ -11,6 +12,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import ArtistsMenu from "@/app/_components/ArtistsMenu";
+import { CONTACT_FORM_ID } from "@/app/_data/site";
+import { useContactFormInView } from "@/app/_hooks/useContactFormInView";
 import { useDismiss } from "@/app/_hooks/useDismiss";
 import { scrollToContactForm } from "@/app/_lib/scrollToContactForm";
 
@@ -31,7 +34,13 @@ export default function Navbar({ artists, fontClassName, accessMenu }) {
   }, []);
   useDismiss(navRef, isMenuOpen, dismissMenu);
 
-  // The current page's link is marked for screen readers.
+  // On the home page the mark is gold, and Contact is underlined too while the contact form is on
+  // screen (until Contact becomes its own page).
+  const isHome = pathname === "/";
+  const isContactInView = useContactFormInView(isHome);
+
+  // The current page's link is marked for screen readers, and in gold: the mark turns gold, a link
+  // gets a gold line.
   function currentPage(href) {
     return pathname === href ? "page" : undefined;
   }
@@ -61,11 +70,13 @@ export default function Navbar({ artists, fontClassName, accessMenu }) {
       <div className={`${styles.links} ${fontClassName ?? ""}`}>
         <Link
           href="/"
-          className={styles.link}
+          className={styles.homeMark}
+          aria-label="Legacy Tattoo, home"
           aria-current={currentPage("/")}
           onClick={handleHomeClick}
         >
-          Home
+          Legacy
+          <span className={styles.homeMarkWord}>Tattoo</span>
         </Link>
         {/* On phones the hamburger's panel, sliding down when opened (slide.module.css); on
             wider screens it steps aside and the links sit in the bar. */}
@@ -76,12 +87,14 @@ export default function Navbar({ artists, fontClassName, accessMenu }) {
             <ArtistsMenu
               artists={artists}
               currentPage={currentPage}
+              isInArtists={pathname.startsWith("/artists")}
               onNavigate={closeMenu}
             />
             <li>
               <Link
-                href="/#contactform"
+                href={`/#${CONTACT_FORM_ID}`}
                 className={styles.link}
+                aria-current={isContactInView ? "location" : undefined}
                 onClick={handleContactClick}
               >
                 Contact

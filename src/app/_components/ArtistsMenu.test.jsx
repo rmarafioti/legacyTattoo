@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // Tests the navbar's Our Artists dropdown in a browser-like DOM: it starts closed, the arrow opens
 // it with a link to each artist's page, Escape closes it and returns the focus to the arrow, a
-// click outside closes it, choosing an artist closes it (and the hamburger, through onNavigate), and with no artists there
-// is no arrow. The hover opening is CSS, checked by hand.
+// click outside closes it, choosing an artist closes it (and the hamburger, through onNavigate),
+// with no artists there is no arrow, and on an artist's page Our Artists is marked current. The
+// hover opening and the current page's gold line are CSS, checked by hand.
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -13,12 +14,13 @@ const ARTISTS = [
   { name: "Nadia", slug: "nadia" },
 ];
 
-function renderMenu(artists = ARTISTS, onNavigate = vi.fn()) {
+function renderMenu(artists = ARTISTS, onNavigate = vi.fn(), isInArtists) {
   render(
     <ul>
       <ArtistsMenu
         artists={artists}
         currentPage={() => undefined}
+        isInArtists={isInArtists}
         onNavigate={onNavigate}
       />
     </ul>,
@@ -89,5 +91,15 @@ describe("ArtistsMenu", () => {
     expect(
       screen.queryByRole("button", { name: "Show the artists" }),
     ).toBeNull();
+  });
+
+  it("marks Our Artists as current on an artist's page", () => {
+    renderMenu(ARTISTS, vi.fn(), true);
+
+    expect(
+      screen
+        .getByRole("link", { name: "Our Artists" })
+        .getAttribute("aria-current"),
+    ).toBe("true");
   });
 });

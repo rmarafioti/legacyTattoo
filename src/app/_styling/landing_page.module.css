@@ -14,17 +14,17 @@
   width: 600px;
 }
 
+/* The shop's details, not headings: the display font in the copy colour. */
 .address {
-  font-family: var(--display-font);
+  composes: heading from "./heading.module.css";
+  color: var(--foreground);
   font-size: 2em;
   margin-bottom: 0.5rem;
 }
 
 .phone {
-  font-family: var(--display-font);
+  composes: heading from "./heading.module.css";
   color: var(--foreground);
-  text-decoration: underline;
-  text-underline-offset: 4px;
   font-size: 2em;
   margin-bottom: 6rem;
 }
@@ -54,21 +54,17 @@
 }
 
 .tagLine {
-  text-align: center;
-  font-family: var(--display-font);
+  composes: heading from "./heading.module.css";
   font-size: 1.875em;
-  font-weight: normal;
-  padding: 0rem 0rem 2rem 0rem;
+  padding-bottom: var(--heading-gap);
 }
 
 .copy {
-  align-self: center;
-  text-align: justify;
-  color: var(--gold);
+  align-self: flex-start;
   font-size: 1.25em;
   line-height: 2;
   /* No side padding, so the text's edges line up with the blocks around it. */
-  padding: 1rem 0;
+  padding: 0 0 1rem;
   width: 460px;
 }
 
@@ -100,7 +96,6 @@
 }
 
 .hours {
-  color: var(--gold);
   font-size: 1.25em;
   padding: 0.4rem;
 }
@@ -129,6 +124,8 @@
   .hoursSection {
     width: 100%;
   }
+  /* 90vw is the page's padded column (100vw less layout.module.css's 5vw a side). It's written in
+     vw, not 100%, because the tagline and copy sit inside the full-width hero section. */
   .logo,
   .tagLine,
   .copy,
@@ -144,7 +141,6 @@
     border-bottom: none;
   }
   .copy {
-    color: var(--goldenrod);
     line-height: 1.5;
     padding: 0rem 0rem 4rem 0rem;
   }
@@ -161,7 +157,11 @@
   .hoursContainer {
     margin: 0rem;
   }
+  /* Both 90vw wide here, centred, so the tagline and the copy share one left edge. */
   .tagLine,
+  .copy {
+    align-self: center;
+  }
   .address,
   .phone {
     text-align: center;
