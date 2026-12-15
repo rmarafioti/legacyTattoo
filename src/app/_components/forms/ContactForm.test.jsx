@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Tests the contact form in a browser-like DOM, with EmailJS mocked as the only edge: an empty
-// form shows its errors without sending, a failed send shows the failure message, and a
+// form shows its errors without sending, the artist choices are No Preference, the artists it
+// is given, then the unpublished ones (each once), the phone formats as typed, a failed send shows the failure message, and a
 // successful send opens the success modal.
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -9,6 +10,8 @@ import emailjs from "@emailjs/browser";
 import ContactForm from "./ContactForm";
 
 vi.mock("@emailjs/browser", () => ({ default: { sendForm: vi.fn() } }));
+
+const ARTISTS = ["Amanda", "Nadia"];
 
 function fillForm() {
   fireEvent.change(screen.getByLabelText("Name:"), {
@@ -37,7 +40,7 @@ function send() {
 
 describe("ContactForm", () => {
   it("shows every field's error and sends nothing when the form is empty", () => {
-    render(<ContactForm />);
+    render(<ContactForm artists={ARTISTS} />);
 
     send();
 
@@ -53,8 +56,33 @@ describe("ContactForm", () => {
     expect(emailjs.sendForm).not.toHaveBeenCalled();
   });
 
+  it("offers No Preference, each artist it is given, then the unpublished artists", () => {
+    render(<ContactForm artists={ARTISTS} />);
+
+    const options = [...screen.getByLabelText("Choose An Artist:").options];
+
+    expect(options.map((option) => option.textContent)).toEqual([
+      "Artist of choice",
+      "No Preference",
+      "Amanda",
+      "Nadia",
+      "Brian",
+      "Xan",
+    ]);
+  });
+
+  it("lists an unpublished artist once when the CMS lists them too", () => {
+    render(<ContactForm artists={["Amanda", "Brian"]} />);
+
+    const options = [...screen.getByLabelText("Choose An Artist:").options];
+
+    expect(
+      options.filter((option) => option.textContent === "Brian"),
+    ).toHaveLength(1);
+  });
+
   it("formats the phone number as the visitor types it", () => {
-    render(<ContactForm />);
+    render(<ContactForm artists={ARTISTS} />);
 
     fireEvent.change(screen.getByLabelText("Phone:"), {
       target: { value: "7736979793" },
@@ -65,7 +93,7 @@ describe("ContactForm", () => {
 
   it("shows the failure message when EmailJS fails", async () => {
     emailjs.sendForm.mockRejectedValue({ status: 500, text: "error" });
-    render(<ContactForm />);
+    render(<ContactForm artists={ARTISTS} />);
 
     fillForm();
     send();
@@ -78,7 +106,7 @@ describe("ContactForm", () => {
 
   it("sends the form with the EmailJS ids and opens the success modal", async () => {
     emailjs.sendForm.mockResolvedValue({ status: 200, text: "OK" });
-    render(<ContactForm />);
+    render(<ContactForm artists={ARTISTS} />);
 
     fillForm();
     send();

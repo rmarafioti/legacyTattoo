@@ -2,17 +2,9 @@
 // down to the contact form.
 "use client";
 
+import { scrollToContactForm } from "@/app/_lib/scrollToContactForm";
+
 import styles from "@/app/_styling/contact_form.module.css";
-
-const SCROLL_DELAY_MS = 200;
-
-function scrollToContactForm() {
-  setTimeout(() => {
-    document
-      .getElementById("contactform")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, SCROLL_DELAY_MS);
-}
 
 export default function ContactButton() {
   return (

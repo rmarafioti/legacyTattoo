@@ -1,0 +1,19 @@
+/* The site's goldenrod button, shared through composes: its colours, its round ends (a pill, or
+   a circle when square) and its gold hover. Each button keeps its own size, padding and type:
+   the contact form's Send and Contact Us (contact_form.module.css), the accessibility menu's
+   Reset, X, − and + (access_menu.module.css), and an artist's Contact me and links
+   (artist.module.css). */
+.goldenrodButton {
+  background-color: var(--button);
+  color: var(--button-text);
+  border-radius: 128px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* Hover only on non-touch devices, as for the rest of the site. */
+@media (hover: hover) and (pointer: fine) {
+  .goldenrodButton:hover {
+    background-color: var(--gold);
+  }
+}

@@ -1,0 +1,63 @@
+/* How every menu opens and closes, in one place. The duration is --menu-slide-time
+   (globals.css). Closed, a menu is hidden (visibility waits for the slide to finish), so nothing
+   inside it can be reached.
+
+   - .slideDown (the navbar's artist dropdown, ArtistsMenu.jsx): grows open downward. The
+     container is a one-row grid that grows from no height to its content's; its one child takes
+     .slideContent and is clipped as it grows. In the hamburger it pushes the links below it down.
+   - .slideLeft (the accessibility panel, AccessMenu.jsx): the whole block slides in to the left
+     from just past the right edge of the screen, and back out.
+
+   Each takes .open while open. */
+
+.slideDown,
+.slideLeft {
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--menu-slide-time) ease,
+    transform var(--menu-slide-time) ease,
+    visibility 0s linear var(--menu-slide-time);
+}
+
+.slideDown {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+/* Its own width to the right: off the screen when placed against the right edge. */
+.slideLeft {
+  transform: translateX(100%);
+}
+
+.open {
+  grid-template-rows: 1fr;
+  transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* .slideDown's child, clipped to it as it grows. Spacing that must vanish when closed belongs on
+   what's inside this, not as its own padding. */
+.slideContent {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A container directly inside an .openOnHover element also opens while it is hovered: with a
+   mouse, above the hamburger's width only (the same as .open). */
+@media (hover: hover) and (pointer: fine) and (min-width: 668px) {
+  .openOnHover:hover > .slideDown {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+/* No slide for visitors who ask for less motion: menus open and close at once. */
+@media (prefers-reduced-motion: reduce) {
+  .slideDown,
+  .slideLeft {
+    transition: none;
+  }
+}

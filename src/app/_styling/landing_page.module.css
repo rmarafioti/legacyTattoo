@@ -1,20 +1,7 @@
 /* The home page (page.js): the logo, address and phone, the intro and Instagram embed, the hours,
-   map and social links, and the footer. The contact form's styles, which the hours column shares,
-   are in contact_form.module.css. Text is sized in em, so the accessibility font size scales it. */
-.page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: var(--main-font);
-
-  background: linear-gradient(
-    180deg,
-    var(--background) 20%,
-    var(--gradient-end) 100%
-  );
-  min-height: 100vh;
-}
-
+   map and social links. The page's background and the footer are in layout.module.css and
+   footer.module.css. The contact form's styles, which the hours column shares, are in
+   contact_form.module.css. Text is sized in em, so the accessibility font size scales it. */
 .main {
   display: flex;
   flex-direction: column;
@@ -27,17 +14,17 @@
   width: 600px;
 }
 
+/* The shop's details, not headings: the display font in the copy colour. */
 .address {
-  font-family: var(--display-font);
+  composes: heading from "./heading.module.css";
+  color: var(--foreground);
   font-size: 2em;
   margin-bottom: 0.5rem;
 }
 
 .phone {
-  font-family: var(--display-font);
+  composes: heading from "./heading.module.css";
   color: var(--foreground);
-  text-decoration: underline;
-  text-underline-offset: 4px;
   font-size: 2em;
   margin-bottom: 6rem;
 }
@@ -67,20 +54,17 @@
 }
 
 .tagLine {
-  text-align: center;
-  font-family: var(--display-font);
+  composes: heading from "./heading.module.css";
   font-size: 1.875em;
-  font-weight: normal;
-  padding: 0rem 0rem 2rem 0rem;
+  padding-bottom: var(--heading-gap);
 }
 
 .copy {
-  align-self: center;
-  text-align: justify;
-  color: var(--gold);
+  align-self: flex-start;
   font-size: 1.25em;
   line-height: 2;
-  padding: 1rem;
+  /* No side padding, so the text's edges line up with the blocks around it. */
+  padding: 0 0 1rem;
   width: 460px;
 }
 
@@ -112,7 +96,6 @@
 }
 
 .hours {
-  color: var(--gold);
   font-size: 1.25em;
   padding: 0.4rem;
 }
@@ -134,50 +117,15 @@
   border: 0.5px solid var(--border);
 }
 
-.footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--goldenrod);
-  padding-top: 4rem;
-  width: 90vw;
-  border-top: 1px solid var(--border);
-}
-
-.footerName {
-  font-size: 1.375em;
-  margin-bottom: 0.5rem;
-}
-.footerAddress {
-  font-size: 1.125em;
-  margin-bottom: 0.5rem;
-}
-.footerPhone {
-  color: var(--goldenrod);
-  font-size: 1.125em;
-  margin-bottom: 2rem;
-}
-.footerCopyright {
-  margin-bottom: 2rem;
-}
-/* The site credit's link: the footer's colour, underlined as the page's phone link is. */
-.footerCredit {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 @media (max-width: 1200px) {
-  .page {
-    padding: 32px;
-  }
   .igWidget,
   .section,
   .hoursContainer,
-  .hoursSection,
-  .footerBreak {
+  .hoursSection {
     width: 100%;
   }
+  /* 90vw is the page's padded column (100vw less layout.module.css's 5vw a side). It's written in
+     vw, not 100%, because the tagline and copy sit inside the full-width hero section. */
   .logo,
   .tagLine,
   .copy,
@@ -193,9 +141,8 @@
     border-bottom: none;
   }
   .copy {
-    color: var(--goldenrod);
     line-height: 1.5;
-    padding: 0rem 1rem 4rem 1rem;
+    padding: 0rem 0rem 4rem 0rem;
   }
   .igWidget {
     height: 235px;
@@ -210,25 +157,14 @@
   .hoursContainer {
     margin: 0rem;
   }
+  /* Both 90vw wide here, centred, so the tagline and the copy share one left edge. */
   .tagLine,
+  .copy {
+    align-self: center;
+  }
   .address,
   .phone {
     text-align: center;
     font-size: 1.875em;
-  }
-  .footer {
-    border-top: none;
-  }
-  .footerPhone {
-    margin-bottom: 4rem;
-  }
-  .footerBreak {
-    border: 0.5px solid var(--border);
-  }
-  /* The copyright sits 2rem below the footer's line and the page's own 2rem (32px) padding
-     above the bottom of the page, the same space on both sides. */
-  .footerCopyright {
-    padding-top: 2rem;
-    margin-bottom: 0;
   }
 }
