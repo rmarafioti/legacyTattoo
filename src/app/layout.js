@@ -2,7 +2,8 @@
 // accessibility settings and the navbar (AppWrapper, given the artists from the CMS for its Our
 // Artists dropdown), the page's background (with the fade-in) and the footer around the page
 // content, and the site-wide defaults of the metadata (each page adds its own canonical URL and
-// share card through pageMetadata()). The favicon is src/app/favicon.ico.
+// share card through pageMetadata()). The icons are files beside this one, which Next.js links on
+// its own: favicon.ico, icon.png and apple-icon.png (docs/site.md → SEO).
 import { Playfair_Display, Source_Sans_3 } from "next/font/google";
 
 import AppWrapper from "@/app/_components/AppWrapper";
