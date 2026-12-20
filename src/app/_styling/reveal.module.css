@@ -1,0 +1,26 @@
+/* The slide-up fade-in (RevealOnScroll.jsx), on phones only: before it scrolls into view the
+   content is transparent and 40px low; revealed, it slides up into place and fades in (Estudio
+   Castelo's fade-in section). Wider screens show it in place. */
+@media (max-width: 667px) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  .revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 1.5s ease-in,
+      transform 1s ease-in;
+  }
+}
+
+/* Visitors who ask for less motion see the content in place, with no slide or fade. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

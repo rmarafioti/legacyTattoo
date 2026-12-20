@@ -1,140 +1,170 @@
-// The site's only page: the logo, address and phone, the intro and the Instagram embed, the hours,
-// map and social links, the contact form, and the footer. Its metadata comes from the layout.
+// The home page: the logo, address and phone, the intro and the Instagram embed, the hours, map and
+// social links, and the contact form, whose artists are the staff profiles from the CMS. The page
+// is marked up for search engines as the shop (schema.org TattooParlor microdata): its name,
+// address, phone, hours, location, logo and social profiles, with no visible change. The layout
+// renders the navbar, the page's background and the footer.
 import Image from "next/image";
+import { FaFacebook, FaInstagram } from "react-icons/fa6";
 
 import ContactButton from "@/app/_components/ContactButton";
 import ContactForm from "@/app/_components/forms/ContactForm";
-import { facebookIcon, instagramIcon, logoPhoto } from "@/app/_data/photos";
+import { logoPhoto } from "@/app/_data/photos";
+import {
+  ADDRESS,
+  CITY,
+  FACEBOOK_URL,
+  GEO,
+  HOURS,
+  INSTAGRAM_URL,
+  PHONE,
+  PHONE_HREF,
+  POSTAL_CODE,
+  REGION,
+  SHOP_NAME,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/app/_data/site";
+import { getStaffProfiles } from "@/app/_lib/getStaffProfiles";
+import { pageMetadata } from "@/app/_lib/pageMetadata";
 
 import styles from "@/app/_styling/landing_page.module.css";
 import contactStyles from "@/app/_styling/contact_form.module.css";
 
-export default function Home() {
-  // Evaluated when the static page is built, so it rolls over at the first deploy of a new year.
-  const year = new Date().getFullYear();
+export const metadata = pageMetadata({
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
+
+export default async function Home() {
+  const profiles = await getStaffProfiles();
+  const artistNames = profiles.map((profile) => profile.name);
 
   return (
-    <div className={`${styles.page} fade-in`}>
-      <main className={styles.main}>
-        <div>
-          <Image
-            src={logoPhoto.src}
-            alt={logoPhoto.alt}
-            width={logoPhoto.width}
-            height={logoPhoto.height}
-            priority
-            className={styles.logo}
-          />
-        </div>
-        <p className={styles.address}>2828 N. Milwaukee Ave.</p>
-        <a className={styles.phone} href="tel:+17736979793">
-          773.697.9793
-        </a>
+    <main
+      className={styles.main}
+      itemScope
+      itemType="https://schema.org/TattooParlor"
+    >
+      {/* What search engines read about the shop that the page doesn't show as text. */}
+      <meta itemProp="name" content={SHOP_NAME} />
+      <link itemProp="url" href={SITE_URL} />
+      <link itemProp="image" href={logoPhoto.src} />
+      <div
+        itemProp="geo"
+        itemScope
+        itemType="https://schema.org/GeoCoordinates"
+      >
+        <meta itemProp="latitude" content={GEO.latitude} />
+        <meta itemProp="longitude" content={GEO.longitude} />
+      </div>
+      {HOURS.filter((entry) => entry.openingHours).map((entry) => (
+        <meta
+          key={entry.openingHours}
+          itemProp="openingHours"
+          content={entry.openingHours}
+        />
+      ))}
+      <div>
+        <Image
+          src={logoPhoto.src}
+          alt={logoPhoto.alt}
+          width={logoPhoto.width}
+          height={logoPhoto.height}
+          priority
+          className={styles.logo}
+        />
+      </div>
+      <p
+        className={styles.address}
+        itemProp="address"
+        itemScope
+        itemType="https://schema.org/PostalAddress"
+      >
+        <span itemProp="streetAddress">{ADDRESS}</span>
+        <meta itemProp="addressLocality" content={CITY} />
+        <meta itemProp="addressRegion" content={REGION} />
+        <meta itemProp="postalCode" content={POSTAL_CODE} />
+      </p>
+      {/* The number itself is the telephone: on the link, microdata would read its href. */}
+      <a className={styles.phone} href={PHONE_HREF}>
+        <span itemProp="telephone">{PHONE}</span>
+      </a>
 
-        <ContactButton />
+      <ContactButton />
 
-        <section className={styles.section} id={styles.heroSection}>
-          <section className={styles.section} id={styles.copySection}>
-            <h1 className={styles.tagLine}>
-              Professional Tattooing In Chicago.
-            </h1>
-            <p className={styles.copy}>
-              Legacy Tattoo Chicago was opened in 2019 and aims to provide a
-              warm, clean and welcoming atmosphere for all of our clients, from
-              the person coming in for their first tattoo to the veteran tattoo
-              collector. We hope to provide a meeting place between street shop
-              aesthetic and custom shop quality, with a crew of talented artists
-              waiting to make your ideas come to life.
-            </p>
+      <section className={styles.section} id={styles.heroSection}>
+        <section className={styles.section} id={styles.copySection}>
+          <h1 className={styles.tagLine}>Professional Tattooing In Chicago.</h1>
+          <p className={styles.copy}>
+            Legacy Tattoo Chicago was opened in 2019 and aims to provide a warm,
+            clean and welcoming atmosphere for all of our clients, from the
+            person coming in for their first tattoo to the veteran tattoo
+            collector. We hope to provide a meeting place between street shop
+            aesthetic and custom shop quality, with a crew of talented artists
+            waiting to make your ideas come to life.
+          </p>
+        </section>
+        <iframe
+          className={styles.igWidget}
+          src="https://snapwidget.com/embed/1087637"
+          allowtransparency="true"
+          frameBorder="0"
+          scrolling="no"
+          loading="lazy"
+          title="Posts from Instagram"
+        ></iframe>
+      </section>
+      <div className={styles.contactContainer}>
+        <section className={contactStyles.contactSection}>
+          <h2 className={contactStyles.contactUs}>Hours</h2>
+          <section className={styles.hoursContainer}>
+            {HOURS.map((entry) => (
+              <div key={entry.days} className={styles.hoursSection}>
+                <p className={styles.hours}>{entry.days}</p>
+                <p className={styles.hours}>{entry.time}</p>
+              </div>
+            ))}
           </section>
           <iframe
-            className={styles.igWidget}
-            src="https://snapwidget.com/embed/1087637"
-            allowtransparency="true"
-            frameBorder="0"
-            scrolling="no"
+            src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d5936.397446157474!2d-87.71116!3d41.931581!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x880fcd7413195555%3A0x2fa456f79d93178!2sLegacy%20Tattoo%20Chicago!5e0!3m2!1sen!2sus!4v1738202085970!5m2!1sen!2sus"
+            width="600"
+            height="450"
+            className={styles.map}
+            title="google_map_of_business_location"
+            allowFullScreen=""
             loading="lazy"
-            title="Posts from Instagram"
+            referrerPolicy="no-referrer-when-downgrade"
           ></iframe>
-        </section>
-        <div className={styles.contactContainer}>
-          <section className={contactStyles.contactSection}>
-            <h2 className={contactStyles.contactUs}>Hours</h2>
-            <section className={styles.hoursContainer}>
-              <div className={styles.hoursSection}>
-                <p className={styles.hours}>Tuesday-Saturday:</p>
-                <p className={styles.hours}>1 pm - 9 pm</p>
-              </div>
-              <div className={styles.hoursSection}>
-                <p className={styles.hours}>Sunday:</p>
-                <p className={styles.hours}>12 pm - 6 pm</p>
-              </div>
-              <div className={styles.hoursSection}>
-                <p className={styles.hours}>Monday:</p>
-                <p className={styles.hours}>By appointment</p>
-              </div>
-            </section>
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d5936.397446157474!2d-87.71116!3d41.931581!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x880fcd7413195555%3A0x2fa456f79d93178!2sLegacy%20Tattoo%20Chicago!5e0!3m2!1sen!2sus!4v1738202085970!5m2!1sen!2sus"
-              width="600"
-              height="450"
-              className={styles.map}
-              title="google_map_of_business_location"
-              allowFullScreen=""
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            ></iframe>
-            <a
-              href="https://www.instagram.com/legacytattoochicago/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image
-                className={styles.igLogo}
-                src={instagramIcon.src}
-                alt={instagramIcon.alt}
-                width={instagramIcon.width}
-                height={instagramIcon.height}
-              />
-            </a>
-            <a
-              href="https://www.facebook.com/legacytattoochicago/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image
-                className={styles.fbLogo}
-                src={facebookIcon.src}
-                alt={facebookIcon.alt}
-                width={facebookIcon.width}
-                height={facebookIcon.height}
-              />
-            </a>
-          </section>
-          <div className={styles.break}></div>
-          <ContactForm />
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <p className={styles.footerName}>Legacy Tattoo Chicago</p>
-        <p className={styles.footerAddress}>2828 N. Milwaukee Ave.</p>
-        <a className={styles.footerPhone} href="tel:+17736979793">
-          773.697.9793
-        </a>
-        <div className={styles.footerBreak}></div>
-        <p className={styles.footerCopyright}>
-          Site by{" "}
+          {/* The icons are parchment, gold on hover with a mouse; each link's label names it. */}
           <a
-            className={styles.footerCredit}
-            href="https://3dwebdev.com"
+            className={styles.socialLink}
+            href={INSTAGRAM_URL}
+            itemProp="sameAs"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Instagram"
           >
-            3D Web Dev
-          </a>{" "}
-          copyright {year}
-        </p>
-      </footer>
-    </div>
+            <FaInstagram className={styles.socialIcon} aria-hidden="true" />
+          </a>
+          <a
+            className={styles.socialLink}
+            href={FACEBOOK_URL}
+            itemProp="sameAs"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+          >
+            <FaFacebook
+              className={`${styles.socialIcon} ${styles.facebookIcon}`}
+              aria-hidden="true"
+            />
+          </a>
+        </section>
+        <div className={styles.break}></div>
+        <ContactForm artists={artistNames} />
+      </div>
+    </main>
   );
 }

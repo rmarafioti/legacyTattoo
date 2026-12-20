@@ -1,0 +1,53 @@
+/* The footer on every page (Footer.jsx): the shop's name as a gold heading, the rest in the copy
+   colour, centred. Text is sized in em, so the accessibility font size scales it. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4rem;
+  width: 90vw;
+  border-top: 1px solid var(--border);
+}
+
+.footerName {
+  composes: heading from "./heading.module.css";
+  font-size: 1.375em;
+  margin-bottom: 0.5rem;
+}
+.footerAddress {
+  font-size: 1.125em;
+  margin-bottom: 0.5rem;
+}
+.footerPhone {
+  color: inherit;
+  font-size: 1.125em;
+  margin-bottom: 2rem;
+}
+.footerCopyright {
+  margin-bottom: 2rem;
+}
+/* The site credit's link: the footer's colour, underlined. */
+.footerCredit {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1200px) {
+  .footer {
+    border-top: none;
+  }
+  .footerPhone {
+    margin-bottom: 4rem;
+  }
+  .footerBreak {
+    width: 100%;
+    border: 0.5px solid var(--border);
+  }
+  /* The copyright sits 2rem below the footer's line and the page's own 2rem (32px) padding
+     above the bottom of the page, the same space on both sides. */
+  .footerCopyright {
+    padding-top: 2rem;
+    margin-bottom: 0;
+  }
+}
