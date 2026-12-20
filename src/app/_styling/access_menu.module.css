@@ -1,7 +1,7 @@
 /* The accessibility menu and its open button (AccessMenu.jsx), styled to match the site: the
    page's deep aubergine (--gradient-end, darker in the Dark theme) with its gold-brown borders,
    the copy font throughout, gold labels, and goldenrod pill buttons like the contact form's Send.
-   The button sits in the navbar, its icon parchment like the links and gold on hover or while the
+   The button sits in the navbar, a bare icon with no circle, parchment like the links and gold on hover or while the
    menu is open. The panel slides in to the left from past the right edge, under the bar
    (slide.module.css → .slideLeft), at a fixed size: the font size setting scales the page, not
    the navbar or the menu. */
@@ -12,9 +12,8 @@
 
 .accessIcon {
   padding: 0.5rem;
-  border-radius: 25px;
-  background-color: var(--gradient-end);
-  border: 1px solid var(--border);
+  background: none;
+  border: none;
   cursor: pointer;
   /* A square with the padding inside it (border-box). */
   width: 45.5px;

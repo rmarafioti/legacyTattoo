@@ -12,10 +12,16 @@
 }
 
 /* The photo beside the text; they stack on a phone (the media query below). The text column
-   stretches to the photo's height, so its buttons can sit at the photo's bottom edge. */
+   stretches to the photo's height, so its buttons can sit at the photo's bottom edge.
+   A constant width, the photo (300px), the gap and the bio's full width (600px), capped at the
+   screen, whatever the profile has in it: a profile with no bio, email or links is as wide as
+   one with them, so the portfolio below (which takes this width) has the same size thumbnails on
+   every artist's page. */
 .profile {
+  --profile-gap: 2em;
   display: flex;
-  gap: 2em;
+  gap: var(--profile-gap);
+  width: calc(300px + var(--profile-gap) + 600px);
   max-width: 100%;
 }
 
