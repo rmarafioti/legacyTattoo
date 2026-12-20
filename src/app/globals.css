@@ -19,8 +19,8 @@
      white photo darkened to 40% is about 4.1:1, enough for the name's large semi-bold text. The
      same in both themes. */
   --name-shadow: rgba(0, 0, 0, 0.6);
-  /* The form fields and the success modal's box: white with black text, no edge. */
-  --box-background: #ffffff;
+  /* The form fields and the success modal's box: the copy's parchment with black text, no edge. */
+  --box-background: var(--foreground);
   --box-text: black;
   --box-border: transparent;
   /* How the browser draws the form fields' own parts (dropdown list, placeholder). */
