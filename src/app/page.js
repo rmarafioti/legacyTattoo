@@ -1,23 +1,70 @@
 // The home page: the logo, address and phone, the intro and the Instagram embed, the hours, map and
-// social links, and the contact form, whose artists are the staff profiles from the CMS. Its metadata comes from the layout, which also renders the
-// navbar, the page's background and the footer.
+// social links, and the contact form, whose artists are the staff profiles from the CMS. The page
+// is marked up for search engines as the shop (schema.org TattooParlor microdata): its name,
+// address, phone, hours, location, logo and social profiles, with no visible change. The layout
+// renders the navbar, the page's background and the footer.
 import Image from "next/image";
 
 import ContactButton from "@/app/_components/ContactButton";
 import ContactForm from "@/app/_components/forms/ContactForm";
 import { facebookIcon, instagramIcon, logoPhoto } from "@/app/_data/photos";
-import { ADDRESS, PHONE, PHONE_HREF } from "@/app/_data/site";
+import {
+  ADDRESS,
+  CITY,
+  FACEBOOK_URL,
+  GEO,
+  HOURS,
+  INSTAGRAM_URL,
+  PHONE,
+  PHONE_HREF,
+  POSTAL_CODE,
+  REGION,
+  SHOP_NAME,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/app/_data/site";
 import { getStaffProfiles } from "@/app/_lib/getStaffProfiles";
+import { pageMetadata } from "@/app/_lib/pageMetadata";
 
 import styles from "@/app/_styling/landing_page.module.css";
 import contactStyles from "@/app/_styling/contact_form.module.css";
+
+export const metadata = pageMetadata({
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
 
 export default async function Home() {
   const profiles = await getStaffProfiles();
   const artistNames = profiles.map((profile) => profile.name);
 
   return (
-    <main className={styles.main}>
+    <main
+      className={styles.main}
+      itemScope
+      itemType="https://schema.org/TattooParlor"
+    >
+      {/* What search engines read about the shop that the page doesn't show as text. */}
+      <meta itemProp="name" content={SHOP_NAME} />
+      <link itemProp="url" href={SITE_URL} />
+      <link itemProp="image" href={logoPhoto.src} />
+      <div
+        itemProp="geo"
+        itemScope
+        itemType="https://schema.org/GeoCoordinates"
+      >
+        <meta itemProp="latitude" content={GEO.latitude} />
+        <meta itemProp="longitude" content={GEO.longitude} />
+      </div>
+      {HOURS.filter((entry) => entry.openingHours).map((entry) => (
+        <meta
+          key={entry.openingHours}
+          itemProp="openingHours"
+          content={entry.openingHours}
+        />
+      ))}
       <div>
         <Image
           src={logoPhoto.src}
@@ -28,9 +75,20 @@ export default async function Home() {
           className={styles.logo}
         />
       </div>
-      <p className={styles.address}>{ADDRESS}</p>
+      <p
+        className={styles.address}
+        itemProp="address"
+        itemScope
+        itemType="https://schema.org/PostalAddress"
+      >
+        <span itemProp="streetAddress">{ADDRESS}</span>
+        <meta itemProp="addressLocality" content={CITY} />
+        <meta itemProp="addressRegion" content={REGION} />
+        <meta itemProp="postalCode" content={POSTAL_CODE} />
+      </p>
+      {/* The number itself is the telephone: on the link, microdata would read its href. */}
       <a className={styles.phone} href={PHONE_HREF}>
-        {PHONE}
+        <span itemProp="telephone">{PHONE}</span>
       </a>
 
       <ContactButton />
@@ -61,18 +119,12 @@ export default async function Home() {
         <section className={contactStyles.contactSection}>
           <h2 className={contactStyles.contactUs}>Hours</h2>
           <section className={styles.hoursContainer}>
-            <div className={styles.hoursSection}>
-              <p className={styles.hours}>Tuesday-Saturday:</p>
-              <p className={styles.hours}>1 pm - 9 pm</p>
-            </div>
-            <div className={styles.hoursSection}>
-              <p className={styles.hours}>Sunday:</p>
-              <p className={styles.hours}>12 pm - 6 pm</p>
-            </div>
-            <div className={styles.hoursSection}>
-              <p className={styles.hours}>Monday:</p>
-              <p className={styles.hours}>By appointment</p>
-            </div>
+            {HOURS.map((entry) => (
+              <div key={entry.days} className={styles.hoursSection}>
+                <p className={styles.hours}>{entry.days}</p>
+                <p className={styles.hours}>{entry.time}</p>
+              </div>
+            ))}
           </section>
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d5936.397446157474!2d-87.71116!3d41.931581!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x880fcd7413195555%3A0x2fa456f79d93178!2sLegacy%20Tattoo%20Chicago!5e0!3m2!1sen!2sus!4v1738202085970!5m2!1sen!2sus"
@@ -85,7 +137,8 @@ export default async function Home() {
             referrerPolicy="no-referrer-when-downgrade"
           ></iframe>
           <a
-            href="https://www.instagram.com/legacytattoochicago/"
+            href={INSTAGRAM_URL}
+            itemProp="sameAs"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -98,7 +151,8 @@ export default async function Home() {
             />
           </a>
           <a
-            href="https://www.facebook.com/legacytattoochicago/"
+            href={FACEBOOK_URL}
+            itemProp="sameAs"
             target="_blank"
             rel="noopener noreferrer"
           >

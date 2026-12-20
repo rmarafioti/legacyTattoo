@@ -1,13 +1,16 @@
 // One artist's page: their profile from the CMS (Staff Profiles), showing only the parts it has:
 // the main photo, the bio, the email, the links and the portfolio. Each published artist's page
-// is built static from the list; a wrong or unpublished slug shows the site's 404 page.
+// is built static from the list; a wrong or unpublished slug shows the site's 404 page. The profile
+// is marked up for search engines as a person who works at the shop (schema.org Person
+// microdata), with no visible change; its share card is opengraph-image.js beside this file.
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import Portfolio from "@/app/_components/Portfolio";
-import { ADDRESS, SITE_NAME } from "@/app/_data/site";
+import { ADDRESS, SHOP_NAME, SITE_NAME, SITE_URL } from "@/app/_data/site";
 import { getStaffProfile } from "@/app/_lib/getStaffProfile";
 import { getStaffProfiles } from "@/app/_lib/getStaffProfiles";
+import { pageMetadata } from "@/app/_lib/pageMetadata";
 
 import layout from "@/app/_styling/layout.module.css";
 import styles from "@/app/_styling/artist.module.css";
@@ -25,10 +28,13 @@ export async function generateMetadata({ params }) {
   const profile = await getStaffProfile(slug);
   if (!profile) return {};
 
-  return {
+  return pageMetadata({
     title: `${profile.name} | ${SITE_NAME}`,
-    description: `${profile.name}, tattoo artist at Legacy Tattoo Chicago, ${ADDRESS}`,
-  };
+    description: `${profile.name}, tattoo artist at ${SHOP_NAME}, ${ADDRESS}`,
+    path: `/artists/${slug}`,
+    // Their own card, opengraph-image.js beside this file.
+    cardPath: `/artists/${slug}`,
+  });
 }
 
 export default async function Artist({ params }) {
@@ -39,7 +45,21 @@ export default async function Artist({ params }) {
   return (
     <main className={layout.pageMain}>
       {/* The profile sets this block's width; the portfolio below matches it. */}
-      <div className={styles.content}>
+      <div
+        className={styles.content}
+        itemScope
+        itemType="https://schema.org/Person"
+      >
+        {/* What search engines read about the artist that the page doesn't show as text. */}
+        <meta itemProp="jobTitle" content="Tattoo Artist" />
+        <div
+          itemProp="worksFor"
+          itemScope
+          itemType="https://schema.org/TattooParlor"
+        >
+          <meta itemProp="name" content={SHOP_NAME} />
+          <link itemProp="url" href={SITE_URL} />
+        </div>
         {/* The photo on the left, the name, bio, email and links on the right. */}
         <div className={styles.profile}>
           {profile.photo && (
@@ -54,14 +74,18 @@ export default async function Artist({ params }) {
               // The page's largest paint, above the fold.
               loading="eager"
               className={styles.photo}
+              itemProp="image"
             />
           )}
           <div className={styles.details}>
-            <h1 className={`${layout.pageHeading} ${styles.name}`}>
+            <h1
+              className={`${layout.pageHeading} ${styles.name}`}
+              itemProp="name"
+            >
               {profile.name}
             </h1>
             {profile.bio && (
-              <div className={styles.bio}>
+              <div className={styles.bio} itemProp="description">
                 {/* Each blank line in the bio starts a new paragraph, so the space between
                     sections is a margin rather than an empty line. The text never changes
                     order, so the index is a stable key. */}
@@ -90,6 +114,7 @@ export default async function Artist({ params }) {
                     <a
                       className={styles.contactLink}
                       href={link.url}
+                      itemProp="sameAs"
                       target="_blank"
                       rel="noopener noreferrer"
                     >

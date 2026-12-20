@@ -10,15 +10,17 @@ import Link from "next/link";
 import RevealOnScroll from "@/app/_components/RevealOnScroll";
 import { SITE_NAME } from "@/app/_data/site";
 import { getStaffProfiles } from "@/app/_lib/getStaffProfiles";
+import { pageMetadata } from "@/app/_lib/pageMetadata";
 
 import layout from "@/app/_styling/layout.module.css";
 import styles from "@/app/_styling/artists.module.css";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: `Our Artists | ${SITE_NAME}`,
   description:
     "Legacy Tattoo Chicago's artists: illustrative, fine line, black and grey, color, traditional and realism. Walk-ins welcome at 2828 N. Milwaukee Ave.",
-};
+  path: "/artists",
+});
 
 export default async function Artists() {
   const profiles = await getStaffProfiles();

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Tests the contact form in a browser-like DOM, with EmailJS mocked as the only edge: an empty
-// form shows its errors without sending, the artist choices are No Preference, the artists it
-// is given, then the unpublished ones (each once), the phone formats as typed, a failed send shows the failure message, and a
+// form shows its errors without sending, the artist choices are No Preference then the artists
+// it is given, the phone formats as typed, a failed send shows the failure message, and a
 // successful send opens the success modal.
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -56,7 +56,7 @@ describe("ContactForm", () => {
     expect(emailjs.sendForm).not.toHaveBeenCalled();
   });
 
-  it("offers No Preference, each artist it is given, then the unpublished artists", () => {
+  it("offers No Preference, then each artist it is given", () => {
     render(<ContactForm artists={ARTISTS} />);
 
     const options = [...screen.getByLabelText("Choose An Artist:").options];
@@ -66,19 +66,7 @@ describe("ContactForm", () => {
       "No Preference",
       "Amanda",
       "Nadia",
-      "Brian",
-      "Xan",
     ]);
-  });
-
-  it("lists an unpublished artist once when the CMS lists them too", () => {
-    render(<ContactForm artists={["Amanda", "Brian"]} />);
-
-    const options = [...screen.getByLabelText("Choose An Artist:").options];
-
-    expect(
-      options.filter((option) => option.textContent === "Brian"),
-    ).toHaveLength(1);
   });
 
   it("formats the phone number as the visitor types it", () => {

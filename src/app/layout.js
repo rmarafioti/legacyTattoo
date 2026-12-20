@@ -1,12 +1,18 @@
 // The root layout around every page: the site's two fonts (as CSS variables on <body>), the
 // accessibility settings and the navbar (AppWrapper, given the artists from the CMS for its Our
 // Artists dropdown), the page's background (with the fade-in) and the footer around the page
-// content, and the site-wide metadata. The favicon is src/app/favicon.ico.
+// content, and the site-wide defaults of the metadata (each page adds its own canonical URL and
+// share card through pageMetadata()). The favicon is src/app/favicon.ico.
 import { Playfair_Display, Source_Sans_3 } from "next/font/google";
 
 import AppWrapper from "@/app/_components/AppWrapper";
 import Footer from "@/app/_components/Footer";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/app/_data/site";
+import {
+  SHOP_NAME,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/app/_data/site";
 import { getStaffProfiles } from "@/app/_lib/getStaffProfiles";
 
 import "./globals.css";
@@ -24,10 +30,14 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
 });
 
+// metadataBase makes every relative URL in metadata absolute, which link previews need. No
+// canonical here, so a page without its own (the 404 page) claims none.
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
+  openGraph: { type: "website", siteName: SHOP_NAME },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }) {

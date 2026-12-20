@@ -10,11 +10,7 @@ import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 
 import FormModal from "./FormModal";
-import {
-  NO_PREFERENCE,
-  PREFERRED_DAYS,
-  UNPUBLISHED_ARTISTS,
-} from "@/app/_data/contactOptions";
+import { NO_PREFERENCE, PREFERRED_DAYS } from "@/app/_data/contactOptions";
 import { CONTACT_FORM_ID } from "@/app/_data/site";
 import { useModal } from "@/app/_hooks/useModal";
 import { formatPhone } from "@/app/_lib/formatPhone";
@@ -59,12 +55,8 @@ export default function ContactForm({ artists }) {
   const [hasSendFailed, setHasSendFailed] = useState(false);
   const { isOpen, openModal, closeModal } = useModal();
 
-  // No Preference, the CMS's artists, then the unpublished ones the CMS doesn't list yet.
-  const artistChoices = [
-    NO_PREFERENCE,
-    ...artists,
-    ...UNPUBLISHED_ARTISTS.filter((name) => !artists.includes(name)),
-  ];
+  // No Preference, then the CMS's artists.
+  const artistChoices = [NO_PREFERENCE, ...artists];
 
   function handleInputChange(event) {
     const { name, value } = event.target;
