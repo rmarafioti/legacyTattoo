@@ -4,10 +4,11 @@
 // address, phone, hours, location, logo and social profiles, with no visible change. The layout
 // renders the navbar, the page's background and the footer.
 import Image from "next/image";
+import { FaFacebook, FaInstagram } from "react-icons/fa6";
 
 import ContactButton from "@/app/_components/ContactButton";
 import ContactForm from "@/app/_components/forms/ContactForm";
-import { facebookIcon, instagramIcon, logoPhoto } from "@/app/_data/photos";
+import { logoPhoto } from "@/app/_data/photos";
 import {
   ADDRESS,
   CITY,
@@ -136,32 +137,28 @@ export default async function Home() {
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           ></iframe>
+          {/* The icons are parchment, gold on hover with a mouse; each link's label names it. */}
           <a
+            className={styles.socialLink}
             href={INSTAGRAM_URL}
             itemProp="sameAs"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Instagram"
           >
-            <Image
-              className={styles.igLogo}
-              src={instagramIcon.src}
-              alt={instagramIcon.alt}
-              width={instagramIcon.width}
-              height={instagramIcon.height}
-            />
+            <FaInstagram className={styles.socialIcon} aria-hidden="true" />
           </a>
           <a
+            className={styles.socialLink}
             href={FACEBOOK_URL}
             itemProp="sameAs"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Facebook"
           >
-            <Image
-              className={styles.fbLogo}
-              src={facebookIcon.src}
-              alt={facebookIcon.alt}
-              width={facebookIcon.width}
-              height={facebookIcon.height}
+            <FaFacebook
+              className={`${styles.socialIcon} ${styles.facebookIcon}`}
+              aria-hidden="true"
             />
           </a>
         </section>
