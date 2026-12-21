@@ -277,14 +277,24 @@
     display: flex;
     align-items: center;
   }
-  /* The hamburger's panel: under the bar, sliding down when opened (slide.module.css). */
+  /* The hamburger's panel: under the bar, sliding down when opened (slide.module.css). Never
+     taller than the screen below the bar: at large text sizes the list scrolls inside it (below),
+     and the page behind it is locked (globals.css). */
   .menuPanel {
     position: absolute;
     top: 100%;
     left: 0;
     width: 100%;
+    max-height: calc(100dvh - var(--navbar-height));
     background: var(--gradient-end);
     box-shadow: var(--shadow);
+  }
+  /* The list scrolls when the panel is capped. Written inside .menuPanel so it outranks
+     slide.module.css's .slideContent (overflow: hidden), whichever stylesheet the build loads
+     last. contain stops a scroll at its end from passing on to the page. */
+  .menuPanel .menu {
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   /* Flush left across the panel: no auto margin pushing it right as on wider screens. */
   .menu {

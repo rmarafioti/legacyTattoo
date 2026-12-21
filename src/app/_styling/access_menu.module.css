@@ -138,8 +138,14 @@
   color: var(--gold);
 }
 
+/* Phones: across the screen, and never taller than it below the bar. At large text sizes its
+   controls scroll inside it (contain stops a scroll at its end from passing on to the page), and
+   the page behind it is locked (globals.css). */
 @media (max-width: 667px) {
   .accessMenu {
+    max-height: calc(100dvh - var(--navbar-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 0px;
     width: 100%;
     border: none;
