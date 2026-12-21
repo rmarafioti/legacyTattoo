@@ -81,6 +81,17 @@ html:has(dialog:modal) {
   overflow: hidden;
 }
 
+/* While the hamburger or the accessibility menu is open on a phone, the page behind it doesn't
+   scroll, only the menu does (navbar.module.css, access_menu.module.css). Keyed on each menu's
+   button, whose aria-expanded is true while it is open. Phones only: on wider screens the
+   hamburger is hidden, and the page scrolls beside the accessibility panel. */
+@media (max-width: 667px) {
+  html:has([aria-controls="nav-menu"][aria-expanded="true"]),
+  html:has([aria-controls="access-menu"][aria-expanded="true"]) {
+    overflow: hidden;
+  }
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
