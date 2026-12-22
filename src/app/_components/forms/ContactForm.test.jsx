@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
-// Tests the contact form in a browser-like DOM, with EmailJS mocked as the only edge: an empty
-// form shows its errors without sending, the artist choices are No Preference then the artists
-// it is given, the phone formats as typed, a failed send shows the failure message, and a
+// Tests the contact form in a browser-like DOM, with the sendContactMessage Server Action mocked
+// as the only edge (it is the network): an empty form shows its errors without sending, the
+// artist choices are No Preference then the artists it is given, the phone formats as typed, a
+// CMS field error shows as that field's error, a failed send shows the failure message, and a
 // successful send opens the success modal.
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import emailjs from "@emailjs/browser";
-
+import { sendContactMessage } from "@/app/_lib/sendContactMessage";
 import ContactForm from "./ContactForm";
 
-vi.mock("@emailjs/browser", () => ({ default: { sendForm: vi.fn() } }));
+vi.mock("@/app/_lib/sendContactMessage", () => ({
+  sendContactMessage: vi.fn(),
+}));
 
 const ARTISTS = ["Amanda", "Nadia"];
 
@@ -53,7 +55,7 @@ describe("ContactForm", () => {
         "*Please provide us additional information about your tattoo request*",
       ),
     ).toBeTruthy();
-    expect(emailjs.sendForm).not.toHaveBeenCalled();
+    expect(sendContactMessage).not.toHaveBeenCalled();
   });
 
   it("offers No Preference, then each artist it is given", () => {
@@ -79,8 +81,27 @@ describe("ContactForm", () => {
     expect(screen.getByLabelText("Phone:").value).toBe("773 697 9793");
   });
 
-  it("shows the failure message when EmailJS fails", async () => {
-    emailjs.sendForm.mockRejectedValue({ status: 500, text: "error" });
+  it("shows a field error the CMS sends back as that field's error", async () => {
+    sendContactMessage.mockResolvedValue({
+      isSent: false,
+      status: 400,
+      fields: { "extras.0.value": "Please enter a valid phone number." },
+    });
+    render(<ContactForm artists={ARTISTS} />);
+
+    fillForm();
+    send();
+
+    expect(
+      await screen.findByText("*Please enter a valid phone number.*"),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText("**Message failed to send. Please try again**"),
+    ).toBeNull();
+  });
+
+  it("shows the failure message when the send fails", async () => {
+    sendContactMessage.mockResolvedValue({ isSent: false, status: 500 });
     render(<ContactForm artists={ARTISTS} />);
 
     fillForm();
@@ -92,19 +113,23 @@ describe("ContactForm", () => {
     expect(screen.queryByText("Message Sent!")).toBeNull();
   });
 
-  it("sends the form with the EmailJS ids and opens the success modal", async () => {
-    emailjs.sendForm.mockResolvedValue({ status: 200, text: "OK" });
+  it("sends the form's fields and opens the success modal", async () => {
+    sendContactMessage.mockResolvedValue({ isSent: true });
     render(<ContactForm artists={ARTISTS} />);
 
     fillForm();
     send();
 
     expect(await screen.findByText("Message Sent!")).toBeTruthy();
-    expect(emailjs.sendForm).toHaveBeenCalledWith(
-      "Patdoh-fibtuj-dykpo4",
-      "template_n87aapr",
-      expect.any(HTMLFormElement),
-      "P56-RKtiP9eSdHIHL",
-    );
+    const formData = sendContactMessage.mock.calls[0][0];
+    expect(Object.fromEntries(formData)).toEqual({
+      name: "Test Visitor",
+      email: "visitor@example.com",
+      phone: "773 697 9793",
+      artist: "No Preference",
+      preferredDay: "This week",
+      message: "A small rose on my forearm.",
+      contactCode: "",
+    });
   });
 });

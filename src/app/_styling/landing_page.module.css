@@ -1,4 +1,4 @@
-/* The home page (page.js): the logo, address and phone, the intro and Instagram embed, the hours,
+/* The home page (page.js): the logo, address and phone, the intro and storefront photo, the hours,
    map and social links. The page's background and the footer are in layout.module.css and
    footer.module.css. The contact form's styles, which the hours column shares, are in
    contact_form.module.css. Text is sized in em, so the accessibility font size scales it. */
@@ -38,8 +38,13 @@
   padding: 1rem 1rem 6rem 1rem;
 }
 
+/* The hero's two columns line up with the two below them (.contactContainer): the intro with
+   Hours, the photo with Contact Us, each the same width and side margins as those columns
+   (contact_form.module.css → .contactSection, .contactUs). Together they are wider than the
+   hero's padded box, so neither shrinks: centred, they share the centre of the columns below. */
 #heroSection {
   flex-direction: row;
+  justify-content: center;
   align-items: flex-start;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -50,6 +55,9 @@
 
 #copySection {
   align-items: flex-start;
+  flex-shrink: 0;
+  width: 480px;
+  margin: 0rem 4rem;
   padding: 0rem 0rem 2rem 0rem;
 }
 
@@ -68,10 +76,15 @@
   width: 460px;
 }
 
-.igWidget {
-  width: 665px;
-  height: 395px;
-  margin: 0rem 1rem 2rem 4rem;
+/* The storefront photo: the contact form's column width, its height following, so the photo is
+   never squashed or cropped. The extra 1px on the left is the divider (.break) between the two
+   columns below. */
+.storefront {
+  flex-shrink: 0;
+  width: 480px;
+  max-width: 100%;
+  height: auto;
+  margin: 0rem 4rem 2rem calc(4rem + 1px);
 }
 
 .contactContainer {
@@ -147,7 +160,6 @@
 }
 
 @media (max-width: 1200px) {
-  .igWidget,
   .section,
   .hoursContainer,
   .hoursSection {
@@ -158,9 +170,15 @@
   .logo,
   .tagLine,
   .copy,
+  .storefront,
   .address,
   .phone {
     width: 90vw;
+  }
+  /* The desktop column's width and margins off, so the intro shares the photo's 90vw column. */
+  #copySection {
+    width: 100%;
+    margin: 0;
   }
   #heroSection,
   .contactContainer {
@@ -173,8 +191,8 @@
     line-height: 1.5;
     padding: 0rem 0rem 4rem 0rem;
   }
-  .igWidget {
-    height: 235px;
+  .storefront {
+    align-self: center;
     margin: 0;
   }
   .break {

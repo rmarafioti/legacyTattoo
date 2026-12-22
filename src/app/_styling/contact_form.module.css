@@ -96,3 +96,14 @@
     padding-bottom: 2rem;
   }
 }
+
+/* The honeypot field (ContactForm.jsx): visually hidden, so only a bot fills it, but still in the
+   form, since display: none can tip a bot off. */
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
