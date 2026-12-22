@@ -16,13 +16,15 @@ import { CONTACT_FORM_ID } from "@/app/_data/site";
 import { useContactFormInView } from "@/app/_hooks/useContactFormInView";
 import { useDismiss } from "@/app/_hooks/useDismiss";
 import { scrollToContactForm } from "@/app/_lib/scrollToContactForm";
+import { sitePathname } from "@/app/_lib/sitePathname";
 
 import styles from "@/app/_styling/navbar.module.css";
 import slide from "@/app/_styling/slide.module.css";
 
 export default function Navbar({ artists, fontClassName, accessMenu }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const pathname = usePathname();
+  // "/index" on a regenerated home page reads as "/" (sitePathname.js).
+  const pathname = sitePathname(usePathname());
   const navRef = useRef(null);
   const menuButtonRef = useRef(null);
 
