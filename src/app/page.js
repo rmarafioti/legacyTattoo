@@ -1,4 +1,4 @@
-// The home page: the logo, address and phone, the intro and the Instagram embed, the hours, map and
+// The home page: the logo, address and phone, the intro and the storefront photo, the hours, map and
 // social links, and the contact form, whose artists are the staff profiles from the CMS. The page
 // is marked up for search engines as the shop (schema.org TattooParlor microdata): its name,
 // address, phone, hours, location, logo and social profiles, with no visible change. The layout
@@ -8,7 +8,7 @@ import { FaFacebook, FaInstagram } from "react-icons/fa6";
 
 import ContactButton from "@/app/_components/ContactButton";
 import ContactForm from "@/app/_components/forms/ContactForm";
-import { logoPhoto } from "@/app/_data/photos";
+import { logoPhoto, storefrontPhoto } from "@/app/_data/photos";
 import {
   ADDRESS,
   CITY,
@@ -106,15 +106,14 @@ export default async function Home() {
             waiting to make your ideas come to life.
           </p>
         </section>
-        <iframe
-          className={styles.igWidget}
-          src="https://snapwidget.com/embed/1087637"
-          allowtransparency="true"
-          frameBorder="0"
-          scrolling="no"
-          loading="lazy"
-          title="Posts from Instagram"
-        ></iframe>
+        <Image
+          className={styles.storefront}
+          src={storefrontPhoto.src}
+          alt={storefrontPhoto.alt}
+          width={storefrontPhoto.width}
+          height={storefrontPhoto.height}
+          sizes="(max-width: 1200px) 90vw, 480px"
+        />
       </section>
       <div className={styles.contactContainer}>
         <section className={contactStyles.contactSection}>
