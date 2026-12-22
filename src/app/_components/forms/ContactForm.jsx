@@ -1,19 +1,21 @@
 // The site's contact form: name, email, phone, artist, preferred day and message. The artists are
-// the names of the CMS's staff profiles, given by the home page. Checks the fields in the browser, sends them with EmailJS, then shows the success modal.
-//
-// EmailJS sends from the browser with its ids inline: the one standing exception to the
-// template's "never send the contact form from the browser" rule, until the client agrees to move
-// the form to the CMS at onboarding (CLAUDE.md).
+// the names of the CMS's staff profiles, given by the home page. Checks the fields in the browser,
+// sends them through the CMS with the sendContactMessage Server Action (docs/cms/contact.md), then
+// shows the success modal. A hidden honeypot field catches bots on the server.
 "use client";
 
 import { useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
 
 import FormModal from "./FormModal";
-import { NO_PREFERENCE, PREFERRED_DAYS } from "@/app/_data/contactOptions";
+import {
+  CONTACT_EXTRAS,
+  NO_PREFERENCE,
+  PREFERRED_DAYS,
+} from "@/app/_data/contactOptions";
 import { CONTACT_FORM_ID } from "@/app/_data/site";
 import { useModal } from "@/app/_hooks/useModal";
 import { formatPhone } from "@/app/_lib/formatPhone";
+import { sendContactMessage } from "@/app/_lib/sendContactMessage";
 import {
   hasErrors,
   validateContactMessage,
@@ -21,30 +23,45 @@ import {
 
 import styles from "@/app/_styling/contact_form.module.css";
 
-// The EmailJS service, template and public key. The field names below are the template's
-// variables, so they must not change.
-const EMAILJS_SERVICE_ID = "Patdoh-fibtuj-dykpo4";
-const EMAILJS_TEMPLATE_ID = "template_n87aapr";
-const EMAILJS_PUBLIC_KEY = "P56-RKtiP9eSdHIHL";
-
 const EMPTY_MESSAGE = {
-  user_name: "",
-  user_email: "",
-  user_phone: "",
-  artist_choice: "",
-  date_choice: "",
-  user_message: "",
+  name: "",
+  email: "",
+  phone: "",
+  artist: "",
+  preferredDay: "",
+  message: "",
 };
 const NO_ERRORS = {};
 // The order the field errors are listed in.
 const ERROR_FIELDS = [
-  "user_name",
-  "user_email",
-  "user_phone",
-  "artist_choice",
-  "date_choice",
-  "user_message",
+  "name",
+  "email",
+  "phone",
+  "artist",
+  "preferredDay",
+  "message",
 ];
+// The CMS names a field error by its path in what was sent: the form's own questions are
+// extras.N.value, in CONTACT_EXTRAS' order.
+const CMS_ERROR_FIELDS = {
+  name: "name",
+  email: "email",
+  message: "message",
+  ...Object.fromEntries(
+    CONTACT_EXTRAS.map(({ field }, index) => [`extras.${index}.value`, field]),
+  ),
+};
+
+// The CMS's field errors as the form's own, or null when none of them is a field the visitor
+// can fix (then the form shows its failure message).
+function formErrors(cmsFields) {
+  const errors = {};
+  for (const [path, message] of Object.entries(cmsFields ?? {})) {
+    const field = CMS_ERROR_FIELDS[path];
+    if (field) errors[field] = message;
+  }
+  return hasErrors(errors) ? errors : null;
+}
 
 // artists: the shop's artists' names, in the site owner's order.
 export default function ContactForm({ artists }) {
@@ -65,7 +82,7 @@ export default function ContactForm({ artists }) {
 
   function handlePhoneChange(event) {
     const value = formatPhone(event.target.value);
-    setFormValues((prev) => ({ ...prev, user_phone: value }));
+    setFormValues((prev) => ({ ...prev, phone: value }));
   }
 
   async function handleSubmit(event) {
@@ -77,20 +94,22 @@ export default function ContactForm({ artists }) {
 
     setIsLoading(true);
     setHasSendFailed(false);
+    let result;
     try {
-      await emailjs.sendForm(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        formRef.current,
-        EMAILJS_PUBLIC_KEY,
-      );
+      result = await sendContactMessage(new FormData(formRef.current));
     } catch {
-      setIsLoading(false);
-      setHasSendFailed(true);
+      // The server couldn't be reached (the visitor went offline): a failed send.
+      result = { isSent: false };
+    }
+    setIsLoading(false);
+
+    if (!result.isSent) {
+      const cmsErrors = formErrors(result.fields);
+      if (cmsErrors) setValidationError(cmsErrors);
+      else setHasSendFailed(true);
       return;
     }
 
-    setIsLoading(false);
     setFormValues(EMPTY_MESSAGE);
     openModal();
   }
@@ -113,9 +132,9 @@ export default function ContactForm({ artists }) {
           id="contact-name"
           className={styles.form}
           type="text"
-          name="user_name"
+          name="name"
           autoComplete="name"
-          value={formValues.user_name}
+          value={formValues.name}
           onChange={handleInputChange}
         />
         <label className={styles.label} htmlFor="contact-email">
@@ -125,9 +144,9 @@ export default function ContactForm({ artists }) {
           id="contact-email"
           className={styles.form}
           type="email"
-          name="user_email"
+          name="email"
           autoComplete="email"
-          value={formValues.user_email}
+          value={formValues.email}
           onChange={handleInputChange}
         />
         <label className={styles.label} htmlFor="contact-phone">
@@ -137,10 +156,10 @@ export default function ContactForm({ artists }) {
           id="contact-phone"
           className={styles.form}
           type="tel"
-          name="user_phone"
+          name="phone"
           autoComplete="tel-national"
           placeholder="(XXX) XXX-XXXX"
-          value={formValues.user_phone}
+          value={formValues.phone}
           onChange={handlePhoneChange}
         />
         <label className={styles.label} htmlFor="contact-artist">
@@ -149,8 +168,8 @@ export default function ContactForm({ artists }) {
         <select
           id="contact-artist"
           className={styles.form}
-          name="artist_choice"
-          value={formValues.artist_choice}
+          name="artist"
+          value={formValues.artist}
           onChange={handleInputChange}
         >
           <option value="">Artist of choice</option>
@@ -166,8 +185,8 @@ export default function ContactForm({ artists }) {
         <select
           id="contact-day"
           className={styles.form}
-          name="date_choice"
-          value={formValues.date_choice}
+          name="preferredDay"
+          value={formValues.preferredDay}
           onChange={handleInputChange}
         >
           <option value="">Day of choice</option>
@@ -183,9 +202,20 @@ export default function ContactForm({ artists }) {
         <textarea
           id="contact-message"
           className={styles.messageForm}
-          name="user_message"
-          value={formValues.user_message}
+          name="message"
+          value={formValues.message}
           onChange={handleInputChange}
+        />
+        {/* The honeypot: hidden from people and skipped by the keyboard, so only a bot fills
+            it. Named so browser autofill has no category for it (docs/cms/contact.md). */}
+        <input
+          className={styles.honeypot}
+          type="text"
+          name="contactCode"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          defaultValue=""
         />
         <input
           className={styles.formSubmit}
