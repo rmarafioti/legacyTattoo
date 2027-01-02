@@ -48,7 +48,7 @@
 }
 
 /* The arrow that opens the artists: parchment like the links, gold on hover or while open, turning
-   over when open. */
+   over when open. 24px square with its padding, the smallest tap target WCAG 2.2 allows. */
 .arrowButton {
   display: flex;
   align-items: center;
@@ -57,7 +57,7 @@
   background: none;
   color: var(--foreground);
   transition: color 0.2s;
-  font-size: 0.875em;
+  font-size: 1em;
   cursor: pointer;
 }
 

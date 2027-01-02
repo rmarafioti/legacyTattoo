@@ -24,7 +24,9 @@ class FakeIntersectionObserver {
 beforeEach(() => {
   reportIntersection = undefined;
   vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
-  document.body.innerHTML = `<div id="${CONTACT_FORM_ID}"></div>`;
+  const form = document.createElement("div");
+  form.id = CONTACT_FORM_ID;
+  document.body.replaceChildren(form);
 });
 
 describe("useContactFormInView", () => {
