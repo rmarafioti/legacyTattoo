@@ -90,7 +90,8 @@
   }
   .contactSection {
     padding-top: 0rem;
-    margin: 0rem 1rem 0rem 1rem;
+    /* The same side edges as the home page's 90vw blocks (landing_page.module.css). */
+    margin: 0rem 5vw 0rem 5vw;
   }
   .contactUsSub {
     padding-bottom: 2rem;

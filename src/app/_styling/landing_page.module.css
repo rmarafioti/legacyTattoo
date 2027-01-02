@@ -191,8 +191,10 @@
     line-height: 1.5;
     padding: 0rem 0rem 4rem 0rem;
   }
+  /* Never wider than its desktop column, so it doesn't fill a tablet's screen. */
   .storefront {
     align-self: center;
+    max-width: 480px;
     margin: 0;
   }
   .break {

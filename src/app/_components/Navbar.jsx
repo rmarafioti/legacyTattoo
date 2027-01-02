@@ -73,12 +73,11 @@ export default function Navbar({ artists, fontClassName, accessMenu }) {
         <Link
           href="/"
           className={styles.homeMark}
-          aria-label="Legacy Tattoo, home"
           aria-current={currentPage("/")}
           onClick={handleHomeClick}
         >
-          Legacy
-          <span className={styles.homeMarkWord}>Tattoo</span>
+          {/* The space is for the link's name, "Legacy Tattoo": the words sit on two lines. */}
+          Legacy <span className={styles.homeMarkWord}>Tattoo</span>
         </Link>
         {/* On phones the hamburger's panel, sliding down when opened (slide.module.css); on
             wider screens it steps aside and the links sit in the bar. */}

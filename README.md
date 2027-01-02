@@ -24,7 +24,7 @@ The site builds and renders with an empty `.env.local`: with `HEADLESS_CMS_API_U
 | `npm run lint`                    | ESLint                            |
 | `npm run format`                  | Prettier, run before every commit |
 
-CI (`.github/workflows/ci.yml`, copied from client-kit) runs on every pull request and push to `main`: `check` runs lint, the Prettier check, the tests and the build, and `cms` checks that `docs/cms/` matches client-kit.
+CI (`.github/workflows/ci.yml`, copied from client-kit) runs on every pull request and push to `main`: `check` runs lint, the Prettier check, the tests, the build and a dependency check (`npm audit`), and `cms` checks that `docs/cms/` matches client-kit.
 
 ## Docs
 

@@ -112,7 +112,7 @@ export default async function Home() {
           alt={storefrontPhoto.alt}
           width={storefrontPhoto.width}
           height={storefrontPhoto.height}
-          sizes="(max-width: 1200px) 90vw, 480px"
+          sizes="(max-width: 533px) 90vw, 480px"
         />
       </section>
       <div className={styles.contactContainer}>
